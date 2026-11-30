@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V93</title>
+  <title>근무내역 V94</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V93</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V94</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1080,6 +1080,11 @@
         input.onkeydown = function(e) { if (e.key === "Enter") submit.click(); };
       }
     };
+  }
+
+  // Auto-open employee page if ?staff=1
+  if (location.search.indexOf("staff=1") !== -1) {
+    setTimeout(function() { showEmp(); }, 100);
   }
   function showEmp() {
     var overlay = el("employee-overlay");
