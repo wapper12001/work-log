@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V97</title>
+  <title>근무내역 V98</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V97</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V98</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1144,7 +1144,15 @@
   function showEmp() {
     var overlay = el("employee-overlay");
     overlay.classList.add("show");
-    el("emp-close").onclick = function() { overlay.classList.remove("show"); };
+    var isStaffLink = location.search.indexOf("staff=1") !== -1;
+    if (isStaffLink) {
+      document.querySelector("main").style.display = "none";
+      document.querySelector(".send").style.display = "none";
+      document.querySelector(".cu-wrap").style.display = "none";
+      el("emp-close").style.display = "none";
+    } else {
+      el("emp-close").onclick = function() { overlay.classList.remove("show"); };
+    }
     var content = el("emp-content");
     if (!content.dataset.loaded) {
       content.dataset.loaded = "1";
