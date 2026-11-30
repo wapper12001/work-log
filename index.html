@@ -188,29 +188,55 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: #f5f7fa;
+      background: #0d1f14;
       z-index: 200;
       overflow: auto;
     }
     #employee-overlay.show { display: block; }
+    .emp-banner {
+      background: linear-gradient(135deg, #00a651 0%, #008c45 100%);
+      color: white;
+      text-align: center;
+      padding: 0.6rem 1rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+    }
+    .emp-banner span { 
+      background: rgba(255,255,255,0.2); 
+      padding: 0.2rem 0.6rem; 
+      border-radius: 4px; 
+      margin-right: 0.5rem;
+      font-size: 0.8rem;
+    }
     .emp-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1rem;
-      background: white;
-      border-bottom: 1px solid #e0e0e0;
+      padding: 0.8rem 1rem;
+      background: #1a2e22;
+      color: white;
       position: sticky;
       top: 0;
       z-index: 10;
     }
-    .emp-header h2 { margin: 0; font-size: 1.1rem; }
+    .emp-header h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+    .emp-header h2::before { content: "🔒 "; }
     .emp-close {
-      background: #eee;
-      border: none;
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
       cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .emp-close:hover { background: rgba(255,255,255,0.25); }
+    #emp-content { 
+      background: #f5f7fa; 
+      min-height: calc(100vh - 100px);
+      border-radius: 16px 16px 0 0;
+      margin-top: 0;
     }
   </style>
 </head>
@@ -1067,9 +1093,10 @@
   </script>
 
   <div id="employee-overlay">
+    <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지입니다</div>
     <div class="emp-header">
-      <h2>직원 전용 · 근무 달력</h2>
-      <button class="emp-close" id="emp-close" type="button">닫기</button>
+      <h2>정직원 근무 달력 · 급여 계산</h2>
+      <button class="emp-close" id="emp-close" type="button">← 일반 페이지로</button>
     </div>
     <div id="emp-content" style="padding:1rem;"></div>
   </div>
