@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V100</title>
+  <title>근무내역 V101</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V100</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V101</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1066,11 +1066,11 @@
   }
   // 간이세액표 (1인 기준, 천원 단위)
   var TAX_TABLE = [
-    [1060, 0], [1100, 1540], [1200, 3940], [1300, 6340], [1400, 8740],
-    [1500, 11140], [1600, 13540], [1700, 15940], [1800, 18340], [1900, 20740],
-    [2000, 23140], [2100, 25540], [2200, 27940], [2300, 30340], [2400, 32740],
-    [2500, 35140], [2600, 37540], [2700, 39940], [2800, 42340], [2900, 44740],
-    [3000, 47140], [3500, 59140], [4000, 71140], [4500, 83140], [5000, 95140]
+    [1000, 0], [1060, 1040], [1100, 1600], [1200, 2990], [1300, 4740],
+    [1400, 6800], [1500, 8920], [1600, 10980], [1700, 13050], [1800, 15110],
+    [1900, 17180], [2000, 19520], [2100, 22740], [2200, 25950], [2300, 29160],
+    [2400, 32380], [2500, 35600], [2600, 39690], [2700, 48250], [2800, 56800],
+    [2900, 65360], [3000, 74350], [3500, 120000], [4000, 170000], [5000, 280000]
   ];
   function getTax(salary) {
     var k = Math.floor(salary / 1000);
