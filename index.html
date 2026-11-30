@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V101</title>
+  <title>근무내역 V102</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V101</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V102</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1080,6 +1080,18 @@
     }
     return 0;
   }
+
+  // Version check
+  var CURRENT_VER = "V102";
+  var savedVer = null;
+  try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
+  if (savedVer && savedVer !== CURRENT_VER) {
+    if (confirm("새 버전이 있습니다. 새로고침 하시겠습니까?\n(저장된 데이터는 유지됩니다)")) {
+      try { localStorage.setItem("cu_emp_ver", CURRENT_VER); } catch(e) {}
+      location.reload(true);
+    }
+  }
+  try { localStorage.setItem("cu_emp_ver", CURRENT_VER); } catch(e) {}
   var clicks = 0;
   var cu = document.getElementById("cu-text");
   function el(id) { return document.getElementById(id); }
