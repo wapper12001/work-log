@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V91</title>
+  <title>근무내역 V92</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V91</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V92</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1034,6 +1034,7 @@
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
+  <div id="emp-sheet" class="sheet-bg hidden" style="z-index:999999;"></div>
 </div>
 <script>
 (function() {
@@ -1113,27 +1114,27 @@
   function empShowPay() {
     var name = (document.getElementById("emp-n") || {}).value || "직원";
     var res = document.getElementById("emp-res");
-    var sheet = document.getElementById("send-sheet");
+    var sheet = document.getElementById("emp-sheet");
     sheet.classList.remove("hidden");
     sheet.innerHTML = '<div class="sheet" role="dialog"><div class="row"><h2>' + eM + '월 급여</h2><button class="icon" id="emp-close-pay" type="button">✕</button></div>' +
       '<p class="muted">' + name + '</p>' +
       (res ? res.innerHTML : '') +
       '</div>';
     document.getElementById("emp-close-pay").onclick = function() { sheet.classList.add("hidden"); };
-    sheet.onclick = function(e) { if (e.target.id === "send-sheet") sheet.classList.add("hidden"); };
+    sheet.onclick = function(e) { if (e.target.id === "emp-sheet") sheet.classList.add("hidden"); };
   }
   async function empShowSend() {
     var name = (document.getElementById("emp-n") || {}).value || "직원";
     var blob = await empCalendarBlob(name);
     var url = URL.createObjectURL(blob);
-    var sheet = document.getElementById("send-sheet");
+    var sheet = document.getElementById("emp-sheet");
     sheet.classList.remove("hidden");
     sheet.innerHTML = '<div class="sheet" role="dialog"><div class="row"><h2>' + eY + '년 ' + eM + '월 전송</h2><button class="icon" id="emp-close-send" type="button">✕</button></div>' +
       '<p>근무자 ' + name + '</p>' +
       '<div style="max-height:16rem;overflow:auto"><img class="preview" alt="근무 달력" src="' + url + '"></div>' +
       '<div class="actions"><button class="kakao" id="emp-kakao" type="button">카카오톡</button><button class="sms" id="emp-sms" type="button">문자</button></div></div>';
     document.getElementById("emp-close-send").onclick = function() { sheet.classList.add("hidden"); URL.revokeObjectURL(url); };
-    sheet.onclick = function(e) { if (e.target.id === "send-sheet") document.getElementById("emp-close-send").click(); };
+    sheet.onclick = function(e) { if (e.target.id === "emp-sheet") document.getElementById("emp-close-send").click(); };
     async function share() {
       var file = new File([blob], eY + "년" + eM + "월-근무내역.png", {type: "image/png"});
       if (navigator.canShare && navigator.canShare({files: [file]})) {
