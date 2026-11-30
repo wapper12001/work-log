@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V94</title>
+  <title>근무내역 V95</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V94</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V95</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1048,6 +1048,38 @@
       set: function(k,v) { if (ok) { try { localStorage.setItem(k,v); } catch(e) { m[k]=v; } } else m[k]=v; }
     };
   })();
+
+  // 휴게시간표 (엑셀 기준)
+  var BREAK_TABLE = {
+    2: 0.167, 3: 0.333, 4: 0.5, 4.5: 0.33, 5: 0.5, 5.5: 0.5625,
+    6: 0.625, 6.5: 0.6875, 7: 0.75, 7.5: 0.8125, 8: 0.875,
+    9: 1, 10: 1.125, 11: 1.25, 12: 1.375
+  };
+  function getBreak(hours) {
+    if (hours <= 0) return 0;
+    if (hours >= 12) return 1.375 + (hours - 12) * 0.125;
+    var keys = Object.keys(BREAK_TABLE).map(Number).sort(function(a,b){return a-b;});
+    for (var i = keys.length - 1; i >= 0; i--) {
+      if (hours >= keys[i]) return BREAK_TABLE[keys[i]];
+    }
+    return hours < 2 ? 0 : 0.167;
+  }
+  // 간이세액표 (1인 기준, 천원 단위)
+  var TAX_TABLE = [
+    [1060, 0], [1100, 1540], [1200, 3940], [1300, 6340], [1400, 8740],
+    [1500, 11140], [1600, 13540], [1700, 15940], [1800, 18340], [1900, 20740],
+    [2000, 23140], [2100, 25540], [2200, 27940], [2300, 30340], [2400, 32740],
+    [2500, 35140], [2600, 37540], [2700, 39940], [2800, 42340], [2900, 44740],
+    [3000, 47140], [3500, 59140], [4000, 71140], [4500, 83140], [5000, 95140]
+  ];
+  function getTax(salary) {
+    var k = Math.floor(salary / 1000);
+    if (k < 1060) return 0;
+    for (var i = TAX_TABLE.length - 1; i >= 0; i--) {
+      if (k >= TAX_TABLE[i][0]) return TAX_TABLE[i][1];
+    }
+    return 0;
+  }
   var clicks = 0;
   var cu = document.getElementById("cu-text");
   function el(id) { return document.getElementById(id); }
@@ -1277,13 +1309,13 @@
       weeks[wk] += hrs;
     });
     Object.values(weeks).forEach(function(wh) {
-      var br = wh >= 8 ? 1 : (wh >= 4 ? 0.5 : 0);
+      var br = getBreak(wh);
       var ac = wh - br, pay = ac * W;
       var rest = ac >= 15 ? Math.min(ac / 40, 1) * W * 8 : 0;
       tH += wh; aH += ac; pre += pay + rest;
     });
     var emp = pre * 0.009, pen = pre * 0.045, hl = pre * 0.03545, lt = hl * 0.1295;
-    var tax = pre > 2000000 ? Math.floor((pre - 2000000) * 0.04 / 10) * 10 : 0;
+    var tax = getTax(pre);
     var loc = Math.floor(tax * 0.1 / 10) * 10;
     var net = pre - emp - pen - hl - lt - tax - loc;
     var fmt = function(n) { return Math.round(n).toLocaleString() + "원"; };
@@ -1479,13 +1511,13 @@
       weeks[wk] += rec.hours;
     });
     Object.values(weeks).forEach(function(wh) {
-      var br = wh >= 8 ? 1 : (wh >= 4 ? 0.5 : 0);
+      var br = getBreak(wh);
       var ac = wh - br, pay = ac * W;
       var rest = ac >= 15 ? Math.min(ac / 40, 1) * W * 8 : 0;
       tH += wh; aH += ac; pre += pay + rest;
     });
     var emp = pre * 0.009, pen = pre * 0.045, hl = pre * 0.03545, lt = hl * 0.1295;
-    var tax = pre > 2000000 ? Math.floor((pre - 2000000) * 0.04 / 10) * 10 : 0;
+    var tax = getTax(pre);
     var loc = Math.floor(tax * 0.1 / 10) * 10;
     var net = pre - emp - pen - hl - lt - tax - loc;
     var retire = pre / 12;
