@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V136</title>
+  <title>근무내역 V137</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V136</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V137</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -366,7 +366,7 @@
       <label class="field"><span data-ko="점장 전화번호">점장 전화번호</span><input id="phone" type="tel" inputmode="tel" placeholder="010-0000-0000"></label>
       <p id="phone-error" class="err"></p>
       <label class="field"><span data-ko="근무자 이름">근무자 이름</span><input id="worker" type="text" placeholder="이름"></label>
-      <label class="field"><span>사번</span><input id="worker-no" type="text" placeholder="사번 (알바관리와 동일)"></label>
+      <label class="field"><span>사번</span><input id="worker-no" type="text" placeholder="이름 입력 시 자동" readonly style="background:#f5f5f5;"></label>
       <label class="field"><span data-ko="근무개월수">근무개월수</span><select id="months"></select></label>
       <div class="field">
         <span data-ko="근무시간대">근무시간대</span>
@@ -703,7 +703,18 @@
       render();
     }
     phoneEl.oninput = () => { state.phone = phoneEl.value; document.getElementById("phone-error").textContent = ""; save(); };
-    workerEl.oninput = () => { state.worker = workerEl.value; save(); };
+    workerEl.oninput = () => {
+      state.worker = workerEl.value;
+      var noEl = document.getElementById("worker-no");
+      if (noEl) {
+        var nm = (workerEl.value || "").trim();
+        var aw = [];
+        try { aw = JSON.parse(localStorage.getItem("cu_admin_workers") || "[]"); } catch(e) {}
+        var found = aw.filter(function(w){ return w.name === nm; });
+        noEl.value = found.length === 1 ? (found[0].no || "") : (found.length > 1 ? "동명이인" : "");
+      }
+      save();
+    };
     monthsEl.onchange = () => {
       state.months = Math.max(0, Math.floor(Number(monthsEl.value) || 0));
       save();
@@ -1238,7 +1249,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V136</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V137</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1281,7 +1292,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V136</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V137</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1333,7 +1344,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V136";
+  var CURRENT_VER = "V137";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
