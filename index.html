@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V102</title>
+  <title>근무내역 V103</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V102</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V103</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -385,7 +385,6 @@
       { id: "edu", label: "교육(2인 근무 교육만 해당)", short: "교육" },
       { id: "prob", label: "수습", short: "수습" },
       { id: "full", label: "정식", short: "정식" },
-      { id: "sub", label: "대체근무", short: "대체" },
     ];
     const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
     const STORE_KEY = "work-log-v1";
@@ -671,8 +670,8 @@
       const existing = days()[String(day)];
       state.picked = day;
       state.draft = existing
-        ? { type: existing.type, hours: existing.hours, extra: existing.extra, short: existing.short, late: !!existing.late, lateHours: existing.lateHours, rest: existing.rest, total: existing.total, absent: !!existing.absent, off: !!existing.off }
-        : { type: null, hours: null, extra: null, short: null, late: false, absent: false, off: false };
+        ? { type: existing.type === "sub" ? "full" : existing.type, hours: existing.hours, extra: existing.extra, short: existing.short, late: !!existing.late, lateHours: existing.lateHours, rest: existing.rest, total: existing.total, absent: !!existing.absent, off: !!existing.off, sub: !!existing.sub || existing.type === "sub" }
+        : { type: null, hours: null, extra: null, short: null, late: false, absent: false, off: false, sub: false };
       drawDay();
     }
     function drawDay() {
@@ -683,7 +682,7 @@
         const on = draft.type === item.id;
         return '<button type="button" class="choice' + (on ? " on" : "") + '" data-type="' + item.id + '">' + labelHtml(item.label) + "</button>";
       }).join("");
-      const flags = [["absent", "결근"]].map((item) => {
+      const flags = [["sub", "대체근무"], ["absent", "결근"]].map((item) => {
         const on = draft[item[0]];
         return '<button type="button" class="choice' + (on ? " on" : "") + '" data-flag="' + item[0] + '">' + labelHtml(item[1]) + "</button>";
       }).join("");
@@ -756,6 +755,7 @@
         total: draft.total == null ? null : draft.total,
         absent: !!draft.absent,
         off: !!draft.off,
+        sub: !!draft.sub,
       };
       state.store[key()] = map;
       save();
@@ -891,35 +891,45 @@
     }
     function calcGross(map) {
       const base = 10320;
-      let eduMin = 0, eduRestSum = 0, probMin = 0, fullMin = 0, subMin = 0, extraMin = 0, shortMin = 0;
+      let eduMin = 0, eduRestSum = 0, probMin = 0, fullMin = 0;
+      let subMin = 0, extraMin = 0, shortMin = 0;
+      let probPayExact = 0; // 수습/교육 대상 금액 (반올림 전)
+      let fullPayExact = 0;
       Object.values(map).forEach((rec) => {
         if (!rec) return;
-        const minutes = Math.round((rec.hours || 0) * 60);
-        if (rec.type === "edu") {
+        const isLow = rec.type === "edu" || rec.type === "prob";
+        let minutes = Math.round((rec.hours || 0) * 60);
+        if (rec.type === "edu" && (rec.hours || 0) > 0) {
+          const rest = eduRest(rec.hours);
+          eduRestSum += rest;
+          minutes = Math.max(0, minutes - rest);
           eduMin += minutes;
-          if ((rec.hours || 0) > 0) eduRestSum += eduRest(rec.hours);
-        } else if (rec.type === "prob") probMin += minutes;
-        else if (rec.type === "full") fullMin += minutes;
-        else if (rec.type === "sub") subMin += minutes;
-        extraMin += Math.round((rec.extra || 0) * 60);
-        shortMin += Math.round((rec.short || 0) * 60);
+        } else if (rec.type === "prob") {
+          probMin += minutes;
+        } else if (rec.type === "full" || rec.type === "sub") {
+          fullMin += minutes;
+        }
+        if (rec.sub) subMin += minutes;
+        const ex = Math.round((rec.extra || 0) * 60);
+        const sh = Math.round((rec.short || 0) * 60);
+        extraMin += ex;
+        shortMin += sh;
+        const dayPay = ((minutes + ex - sh) / 60) * base;
+        if (isLow) probPayExact += dayPay;
+        else fullPayExact += dayPay;
       });
       const lines = [];
-      const eduPaid = Math.max(0, eduMin - eduRestSum);
-      const eduPay = eduPaid > 0 ? won(eduPaid, base) : 0;
-      const probPay = probMin > 0 ? won(probMin, base) : 0;
-      if (eduPaid > 0) lines.push(["교육(2인 근무 교육만 해당)", formatMinutes(eduPaid) + " · 휴게 " + formatRest(eduRestSum) + " 제외 · 시급 10,320원", eduPay, false]);
-      if (probMin > 0) lines.push(["수습", formatMinutes(probMin) + " · 시급 10,320원", probPay, false]);
-      if (fullMin > 0) lines.push(["정식", formatMinutes(fullMin) + " · 시급 10,320원", won(fullMin, base), true]);
-      if (subMin > 0) lines.push(["대체근무", formatMinutes(subMin) + " · 시급 10,320원", won(subMin, base), true]);
-      if (extraMin > 0) lines.push(["추가근무", formatMinutes(extraMin) + " · 시급 10,320원", won(extraMin, base), true]);
-      if (shortMin > 0) lines.push(["단축근무", formatMinutes(shortMin) + " · 시급 10,320원", -won(shortMin, base), true]);
-      const probationBase = eduPay + probPay;
-      if (probationBase > 0) {
-        const names = [eduPay ? "교육" : "", probPay ? "수습" : ""].filter(Boolean).join("·");
-        lines.push(["수습 0.9", names + " " + probationBase.toLocaleString("ko-KR") + "원 × 0.9", Math.round(probationBase * 0.9), true]);
-      }
-      const total = lines.reduce((sum, line) => sum + (line[3] ? line[2] : 0), 0);
+      if (eduMin > 0) lines.push(["교육(2인 근무 교육만 해당)", formatMinutes(eduMin) + " · 휴게 " + formatRest(eduRestSum) + " 제외 · 시급 10,320원", Math.round((eduMin / 60) * base), false]);
+      if (probMin > 0) lines.push(["수습", formatMinutes(probMin) + " · 시급 10,320원", Math.round((probMin / 60) * base), false]);
+      if (fullMin > 0) lines.push(["정식", formatMinutes(fullMin) + " · 시급 10,320원", Math.round((fullMin / 60) * base), true]);
+      if (subMin > 0) lines.push(["대체근무", formatMinutes(subMin) + " · 시급 10,320원", 0, false]);
+      if (extraMin > 0) lines.push(["추가근무", formatMinutes(extraMin) + " · 시급 10,320원", 0, false]);
+      if (shortMin > 0) lines.push(["단축근무", formatMinutes(shortMin) + " · 시급 10,320원", 0, false]);
+      const fullRounded = Math.round(fullPayExact);
+      const probRounded = Math.round(probPayExact * 0.9);
+      if (fullRounded) lines.push(["정식 합계", "", fullRounded, true]);
+      if (probPayExact > 0) lines.push(["수습·교육 0.9", Math.round(probPayExact).toLocaleString("ko-KR") + "원 × 0.9", probRounded, true]);
+      const total = fullRounded + probRounded;
       return { lines, total };
     }
     function trunc10(value) { return Math.floor(Math.max(0, value) / 10) * 10; }
@@ -1082,7 +1092,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V102";
+  var CURRENT_VER = "V103";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1351,19 +1361,25 @@
     Object.keys(eD).forEach(function(ds) {
       var rec = eD[ds];
       var hrs = rec.hours || 0;
-      if (hrs <= 0) return;
+      if (hrs <= 0 && !rec.extra && !rec.short) return;
       var dt = new Date(ds), sun = new Date(dt);
       sun.setDate(dt.getDate() - dt.getDay());
       var wk = sun.toISOString().split("T")[0];
-      if (!weeks[wk]) weeks[wk] = 0;
-      weeks[wk] += hrs;
+      if (!weeks[wk]) weeks[wk] = { h: 0, low: false };
+      weeks[wk].h += hrs;
+      if (rec.type === "edu" || rec.type === "prob") weeks[wk].low = true;
     });
-    Object.values(weeks).forEach(function(wh) {
+    Object.values(weeks).forEach(function(w) {
+      var wh = w.h;
       var br = getBreak(wh);
-      var ac = wh - br, pay = ac * W;
-      var rest = ac >= 15 ? Math.min(ac / 40, 1) * W * 8 : 0;
-      tH += wh; aH += ac; pre += pay + rest;
+      var ac = wh - br;
+      var pay = ac * W;
+      var restPay = ac >= 15 ? Math.min(ac / 40, 1) * W * 8 : 0;
+      var dayTotal = pay + restPay;
+      if (w.low) dayTotal *= 0.9;
+      tH += wh; aH += ac; pre += dayTotal;
     });
+    pre = Math.round(pre);
     var emp = pre * 0.009, pen = pre * 0.045, hl = pre * 0.03545, lt = hl * 0.1295;
     var tax = getTax(pre);
     var loc = Math.floor(tax * 0.1 / 10) * 10;
@@ -1604,7 +1620,7 @@
       <button class="emp-choice" data-type="edu" type="button">교육(2인 근무 교육만 해당)</button>
       <button class="emp-choice" data-type="prob" type="button">수습</button>
       <button class="emp-choice" data-type="full" type="button">정식</button>
-      <button class="emp-choice" data-type="sub" type="button">대체근무</button>
+      
     </div>
     <div class="emp-sec yellow">
       <h4>근무 시간 입력</h4>
@@ -1615,6 +1631,7 @@
     </div>
     <div class="emp-sec pink">
       <h4>추가 선택</h4>
+      <button class="emp-choice" data-extra="sub" type="button">대체근무</button>
       <button class="emp-choice" data-extra="extra" type="button">추가근무</button>
       <button class="emp-choice" data-extra="short" type="button">단축근무</button>
       <button class="emp-choice" data-extra="absent" type="button">결근</button>
