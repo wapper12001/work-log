@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V126</title>
+  <title>근무내역 V127</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V126</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V127</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1040,7 +1040,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V126</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V127</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1057,6 +1057,9 @@
     <button id="admin-upload" type="button" style="width:100%;padding:12px;background:#2980b9;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">이미지로 입력</button>
     <input type="file" id="admin-file" accept="image/*" style="display:none">
     <div id="admin-ocr-status" style="margin-top:8px;font-size:13px;color:#666;min-height:18px;"></div>
+    <div id="admin-progress" style="display:none;margin-top:6px;background:#e0e0e0;border-radius:6px;height:8px;overflow:hidden;">
+      <div id="admin-progress-bar" style="width:0%;height:100%;background:#2980b9;transition:width 0.3s;"></div>
+    </div>
     <div id="admin-result" style="margin-top:12px;"></div>
   </div>
 </div>
@@ -1071,7 +1074,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V126</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V127</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1123,7 +1126,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V126";
+  var CURRENT_VER = "V127";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1286,6 +1289,43 @@
   var origAdminRender = adminRender;
   adminRender = function() { origAdminRender(); adminFillSel(); };
 
+
+  function adminShowReview(worker, year, month, recs) {
+    window._adminReview = { worker: worker, year: year, month: month, recs: JSON.parse(JSON.stringify(recs)) };
+    function draw() {
+      var r = window._adminReview.recs;
+      var h = "<div style='background:#fff;border-radius:8px;padding:12px;font-size:13px;'>" +
+        "<strong>" + worker.name + "</strong> " + year + "년 " + month + "월 확인<br>" +
+        "<p style='color:#888;font-size:12px;margin:6px 0;'>시간을 수정하거나 삭제 후 확정하세요.</p>";
+      Object.keys(r).sort(function(a,b){return Number(a)-Number(b);}).forEach(function(day) {
+        h += "<div style='display:flex;align-items:center;gap:6px;margin:4px 0;'>" +
+          "<span style='width:36px;'>" + day + "일</span>" +
+          "<input type='number' data-day='" + day + "' value='" + r[day].hours + "' step='0.5' min='0' style='width:70px;padding:4px;border:1px solid #ddd;border-radius:4px;'>" +
+          "<span>h</span>" +
+          "<span style='flex:1;color:#888;'>" + (r[day].type || "") + "</span>" +
+          "<button type='button' data-del='" + day + "' style='padding:2px 8px;border:1px solid #e74c3c;color:#e74c3c;background:#fff;border-radius:4px;cursor:pointer;'>삭제</button>" +
+          "</div>";
+      });
+      h += "<button id='admin-confirm' type='button' style='width:100%;margin-top:12px;padding:12px;background:#1b6b45;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;'>확정 · 급여 계산</button></div>";
+      document.getElementById("admin-result").innerHTML = h;
+      document.getElementById("admin-result").querySelectorAll("input[data-day]").forEach(function(inp) {
+        inp.onchange = function() { window._adminReview.recs[inp.dataset.day].hours = parseFloat(inp.value) || 0; };
+      });
+      document.getElementById("admin-result").querySelectorAll("button[data-del]").forEach(function(btn) {
+        btn.onclick = function() { delete window._adminReview.recs[btn.dataset.del]; draw(); };
+      });
+      document.getElementById("admin-confirm").onclick = function() {
+        var rv = window._adminReview;
+        var key = "admin_" + rv.worker.name + "_" + rv.year + "-" + String(rv.month).padStart(2,"0");
+        var all = {};
+        try { all = JSON.parse(store.get("cu_admin_days") || "{}"); } catch(e) {}
+        all[key] = { year: rv.year, month: rv.month, days: rv.recs, breakMode: rv.worker.breakMode };
+        store.set("cu_admin_days", JSON.stringify(all));
+        adminShowPay(rv.worker, rv.year, rv.month, rv.recs);
+      };
+    }
+    draw();
+  }
   function adminEduRest(hours) {
     if (hours <= 0) return 0;
     return (hours <= 1 ? hours : hours - 1) * 10;
@@ -1356,7 +1396,19 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-      status.textContent = "Grok 분석 중... (10~60초)";
+      status.textContent = "Grok 분석 중...";
+      var prog = document.getElementById("admin-progress");
+      var bar = document.getElementById("admin-progress-bar");
+      prog.style.display = "block";
+      bar.style.width = "0%";
+      var start = Date.now();
+      var est = 50000;
+      if (window._adminTimer) clearInterval(window._adminTimer);
+      window._adminTimer = setInterval(function() {
+        var p = Math.min(95, ((Date.now() - start) / est) * 100);
+        bar.style.width = p + "%";
+        status.textContent = "분석 중... " + Math.round(p) + "%";
+      }, 400);
       var res = await fetch("https://parse-calendar.primeshchang.workers.dev", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1377,9 +1429,13 @@
       try { all = JSON.parse(store.get("cu_admin_days") || "{}"); } catch(e) {}
       all[key] = { year: year, month: month, days: recs, breakMode: worker.breakMode };
       store.set("cu_admin_days", JSON.stringify(all));
-      status.textContent = "완료: " + days.length + "건 (" + year + "년 " + month + "월)";
-      adminShowPay(worker, year, month, recs);
+      if (window._adminTimer) clearInterval(window._adminTimer);
+      document.getElementById("admin-progress").style.display = "none";
+      status.textContent = "인식 " + days.length + "건 · 확인 후 확정하세요";
+      adminShowReview(worker, year, month, recs);
     } catch (e) {
+      if (window._adminTimer) clearInterval(window._adminTimer);
+      document.getElementById("admin-progress").style.display = "none";
       status.textContent = "실패: " + e.message;
       alert("실패\n" + e.message);
     }
