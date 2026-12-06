@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V103</title>
+  <title>근무내역 V104</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -341,11 +341,11 @@
     }
 
   </style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script></head>
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V103</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V104</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1092,7 +1092,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V103";
+  var CURRENT_VER = "V104";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1195,16 +1195,21 @@
         '<div id="emp-cal" style="background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;"></div>' +
         '<div id="emp-sum" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;"></div>' +
         '<div id="emp-res" style="background:#fff;border-radius:10px;padding:12px;"></div>' +
-        '<div style="display:flex;gap:8px;margin-top:12px;">' +
-          '<button id="emp-open-pay" style="flex:1;padding:12px;background:#fff;border:1px solid #ddd;border-radius:999px;cursor:pointer;font-weight:600;">급여내역</button>' +
-          '<button id="emp-open-send" style="flex:1;padding:12px;background:#1b6b45;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:600;">달력 이미지로 전송</button>' +
+        '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">' +
+          '<button id="emp-open-pay" style="flex:1;min-width:100px;padding:12px;background:#fff;border:1px solid #ddd;border-radius:999px;cursor:pointer;font-weight:600;">급여내역</button>' +
+          '<button id="emp-open-send" style="flex:1;min-width:100px;padding:12px;background:#1b6b45;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:600;">달력 이미지로 전송</button>' +
+          '<button id="emp-upload" style="flex:1;min-width:100px;padding:12px;background:#2980b9;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:600;">이미지로 입력</button>' +
         '</div>' +
+        '<input type="file" id="emp-file" accept="image/*" style="display:none">' +
+        '<div id="emp-ocr-status" style="margin-top:8px;font-size:13px;color:#666;min-height:18px;"></div>' +
         '<button id="emp-reset" style="width:100%;margin-top:8px;padding:8px;background:#fff;color:#888;border:1px solid #ddd;border-radius:6px;cursor:pointer;font-size:13px;">전체 새로고침</button>' +
       '</div>';
       initEmp();
       document.getElementById("emp-open-pay").onclick = empShowPay;
       document.getElementById("emp-open-send").onclick = empShowSend;
       document.getElementById("emp-reset").onclick = empDoReset;
+      document.getElementById("emp-upload").onclick = function() { document.getElementById("emp-file").click(); };
+      document.getElementById("emp-file").onchange = empHandleImage;
     }
   }
 
@@ -1356,6 +1361,53 @@
       };
     }
   };
+
+  window.empHandleImage = async function(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var status = document.getElementById("emp-ocr-status");
+    status.textContent = "이미지 분석 중...";
+    try {
+      var result = await Tesseract.recognize(file, "kor+eng", {
+        logger: function(m) { if (m.status === "recognizing text") status.textContent = "인식 중 " + Math.round(m.progress * 100) + "%"; }
+      });
+      var text = result.data.text || "";
+      status.textContent = "분석 완료. 결과를 확인하세요.";
+      var filled = empParseAndFill(text);
+      alert("인식된 근무일: " + filled + "건\n달력을 확인하고 필요하면 수정하세요.");
+      empRender();
+    } catch (e) {
+      status.textContent = "인식 실패: " + e.message;
+      alert("이미지 인식에 실패했습니다. 직접 입력해 주세요.");
+    }
+    ev.target.value = "";
+  };
+  function empParseAndFill(text) {
+    var count = 0;
+    var lines = text.split(/\n+/);
+    var dayRe = /(\d{1,2})\s*(일|월|화|수|목|금|토)?\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(h|시간|시)?/gi;
+    var typeMap = { "교육": "edu", "수습": "prob", "정식": "full", "대체": "sub" };
+    lines.forEach(function(line) {
+      var m;
+      var re = /(\d{1,2})\D{0,6}(\d+(?:\.\d+)?)\s*(시간|h|시)?/gi;
+      while ((m = re.exec(line)) !== null) {
+        var day = parseInt(m[1], 10);
+        var hrs = parseFloat(m[2]);
+        if (day < 1 || day > 31 || hrs <= 0 || hrs > 24) continue;
+        var ds = eY + "-" + String(eM).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+        var type = null;
+        Object.keys(typeMap).forEach(function(k) { if (line.indexOf(k) !== -1) type = typeMap[k]; });
+        var rec = eD[ds] || {};
+        rec.hours = hrs;
+        if (type && type !== "sub") rec.type = type;
+        if (type === "sub") rec.extra = "sub";
+        eD[ds] = rec;
+        count++;
+      }
+    });
+    if (count) empSave();
+    return count;
+  }
   window.empCalc = function() {
     var W = 10320, tH = 0, aH = 0, pre = 0, weeks = {};
     Object.keys(eD).forEach(function(ds) {
