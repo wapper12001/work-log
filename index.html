@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V133</title>
+  <title>근무내역 V134</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -120,8 +120,10 @@
     }
     .send #open-pay, .send #open-send, .send #open-img, .primary {
       flex: 1; width: auto; max-width: 16rem; height: 3rem; border-radius: 999px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 8px; line-height: 1.2;
     }
-    .send #open-send, .send #open-img, .primary { border: 0; background: var(--primary); color: var(--primary-fg); }
+    .send #open-send, .primary { border: 0; background: var(--primary); color: var(--primary-fg); }
+    .send #open-img { border: 0; background: #2980b9; color: #fff; }
     .send #open-pay { border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
     .reset {
       width: min(32rem, 100%); height: 2.75rem; border: 1px solid var(--line); border-radius: 999px;
@@ -345,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V133</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V134</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1232,7 +1234,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V133</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V134</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1275,7 +1277,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V133</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V134</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1327,7 +1329,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V133";
+  var CURRENT_VER = "V134";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
