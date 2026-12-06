@@ -688,6 +688,8 @@
       const next = new Date(state.year, state.month - 1 + delta, 1);
       state.year = next.getFullYear();
       state.month = next.getMonth() + 1;
+      var sel = document.getElementById("worker-sel");
+      if (sel && sel.value && typeof loadWorkerMonth === "function") { loadWorkerMonth(sel.value); return; }
       render();
     }
     phoneEl.oninput = () => { state.phone = phoneEl.value; document.getElementById("phone-error").textContent = ""; save(); };
