@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V128</title>
+  <title>근무내역 V129</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V128</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V129</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1040,7 +1040,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V128</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V129</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1074,7 +1074,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V128</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V129</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1126,7 +1126,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V128";
+  var CURRENT_VER = "V129";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1489,6 +1489,7 @@
         '</div>' +
         '<input type="file" id="emp-file" accept="image/*" style="display:none">' +
         '<div id="emp-ocr-status" style="margin-top:6px;font-size:13px;color:#666;min-height:16px;"></div>' +
+        '<div id="emp-progress" style="display:none;margin-top:6px;background:#e0e0e0;border-radius:6px;height:8px;overflow:hidden;"><div id="emp-progress-bar" style="width:0%;height:100%;background:#2980b9;transition:width 0.3s;"></div></div>' +' +
         '<button id="emp-reset" style="width:100%;margin-top:8px;padding:8px;background:#fff;color:#888;border:1px solid #ddd;border-radius:6px;cursor:pointer;font-size:13px;">전체 새로고침</button>' +
       '</div>';
       initEmp();
@@ -1683,7 +1684,18 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-      if (status) status.textContent = "Grok 분석 중... (10~30초)";
+      if (status) status.textContent = "분석 중...";
+      var eprog = document.getElementById("emp-progress");
+      var ebar = document.getElementById("emp-progress-bar");
+      if (eprog) eprog.style.display = "block";
+      if (ebar) ebar.style.width = "0%";
+      var estart = Date.now();
+      if (window._empTimer) clearInterval(window._empTimer);
+      window._empTimer = setInterval(function() {
+        var p = Math.min(95, ((Date.now() - estart) / 50000) * 100);
+        if (ebar) ebar.style.width = p + "%";
+        if (status) status.textContent = "분석 중... " + Math.round(p) + "%";
+      }, 400);
       var res = await fetch("https://parse-calendar.primeshchang.workers.dev", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1714,10 +1726,16 @@
         count++;
       });
       if (count) empSave();
+      if (window._empTimer) clearInterval(window._empTimer);
+      var ep = document.getElementById("emp-progress");
+      if (ep) ep.style.display = "none";
       if (status) status.textContent = "분석 완료: " + count + "건";
       alert("인식된 근무일: " + count + "건\n달력을 확인하고 필요하면 수정하세요.");
       empRender();
     } catch (e) {
+      if (window._empTimer) clearInterval(window._empTimer);
+      var ep2 = document.getElementById("emp-progress");
+      if (ep2) ep2.style.display = "none";
       if (status) status.textContent = "인식 실패: " + (e.message || e);
       alert("실패\n" + (e.message || String(e)) + "\n\n콘솔도 확인하세요");
       console.error("OCR error:", e);
