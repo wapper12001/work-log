@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V112</title>
+  <title>근무내역 V113</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V112</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V113</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1040,7 +1040,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V112</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V113</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1092,7 +1092,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V112";
+  var CURRENT_VER = "V113";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1432,7 +1432,7 @@
     ev.target.value = "";
   };
   window.empCalc = function() {
-    var W = 10320, tH = 0, aH = 0, pre = 0, weeks = {};
+    var W = 10320, tH = 0, aH = 0, pre = 0, totalRest = 0, weeks = {};
     Object.keys(eD).forEach(function(ds) {
       var rec = eD[ds];
       var hrs = rec.hours || 0;
@@ -1450,11 +1450,14 @@
       var ac = wh - br;
       var pay = ac * W;
       var restPay = ac >= 15 ? Math.min(ac / 40, 1) * W * 8 : 0;
+      if (w.low) restPay *= 0.9;
       var dayTotal = pay + restPay;
-      if (w.low) dayTotal *= 0.9;
-      tH += wh; aH += ac; pre += dayTotal;
+      if (w.low) dayTotal = pay * 0.9 + restPay;
+      tH += wh; aH += ac; pre += (w.low ? pay * 0.9 : pay) + restPay;
+      totalRest += restPay;
     });
     pre = Math.round(pre);
+    totalRest = Math.round(totalRest);
     var emp = pre * 0.009, pen = pre * 0.045, hl = pre * 0.03545, lt = hl * 0.1295;
     var tax = getTax(pre);
     var loc = Math.floor(tax * 0.1 / 10) * 10;
@@ -1468,6 +1471,7 @@
     var retire = pre / 12;
     document.getElementById("emp-res").innerHTML = 
       '<table style="width:100%;font-size:13px;border-collapse:collapse;">' +
+      '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">주휴수당</td><td style="text-align:right;padding:6px 0;border-bottom:1px solid #eee;color:#2980b9">' + fmt(totalRest) + '</td></tr>' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">세전급여</td><td style="text-align:right;padding:6px 0;border-bottom:1px solid #eee">' + fmt(pre) + '</td></tr>' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">퇴직금 누적 (월)</td><td style="text-align:right;padding:6px 0;border-bottom:1px solid #eee;color:#8e44ad">' + fmt(retire) + '</td></tr>' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">고용보험</td><td style="text-align:right;color:#c00;padding:6px 0;border-bottom:1px solid #eee">-' + fmt(emp) + '</td></tr>' +
