@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V114</title>
+  <title>근무내역 V115</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V114</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V115</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1040,7 +1040,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V114</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V115</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1092,7 +1092,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V114";
+  var CURRENT_VER = "V115";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1436,12 +1436,16 @@
     Object.keys(eD).forEach(function(ds) {
       var rec = eD[ds];
       var hrs = rec.hours || 0;
-      if (hrs <= 0 && !rec.extra && !rec.short) return;
+      var isOff = rec.extra === "off" || rec.off;
+      if (hrs <= 0 && !rec.extra && !rec.short && !isOff) return;
       var dt = new Date(ds), sun = new Date(dt);
       sun.setDate(dt.getDate() - dt.getDay());
       var wk = sun.toISOString().split("T")[0];
-      if (!weeks[wk]) weeks[wk] = { h: 0, low: false };
-      weeks[wk].h += hrs;
+      if (!weeks[wk]) weeks[wk] = { h: 0, low: false, days: 0, off: 0, sub: 0 };
+      if (!isOff) weeks[wk].h += hrs;
+      if (hrs > 0 || rec.extra === "sub") weeks[wk].days += 1;
+      if (isOff) weeks[wk].off += 1;
+      if (rec.extra === "sub" || rec.sub) weeks[wk].sub += 1;
       if (rec.type === "edu" || rec.type === "prob") weeks[wk].low = true;
     });
     Object.values(weeks).forEach(function(w) {
@@ -1450,9 +1454,9 @@
       var ac = wh - br;
       var pay = ac * W;
       var restPay = Math.min(ac / 40, 1) * W * 8;
+      // 휴무가 있고 대체로 6일이 안 되면 주휴 0
+      if (w.off > 0 && w.days < 6) restPay = 0;
       if (w.low) restPay *= 0.9;
-      var dayTotal = pay + restPay;
-      if (w.low) dayTotal = pay * 0.9 + restPay;
       tH += wh; aH += ac; pre += (w.low ? pay * 0.9 : pay) + restPay;
       totalRest += restPay;
     });
@@ -1714,6 +1718,7 @@
       <button class="emp-choice" data-extra="extra" type="button">추가근무</button>
       <button class="emp-choice" data-extra="short" type="button">단축근무</button>
       <button class="emp-choice" data-extra="absent" type="button">결근</button>
+      <button class="emp-choice" data-extra="off" type="button">휴무</button>
     </div>
     <button class="emp-confirm" id="emp-day-confirm" type="button">확인</button>
     <button class="emp-clear" id="emp-day-clear" type="button">이 날짜 지우기</button>
