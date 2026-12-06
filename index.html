@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V116</title>
+  <title>근무내역 V117</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V116</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V117</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1040,7 +1040,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V116</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V117</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1092,7 +1092,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V116";
+  var CURRENT_VER = "V117";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1448,14 +1448,15 @@
       if (rec.extra === "sub" || rec.sub) weeks[wk].sub += 1;
       if (rec.type === "edu" || rec.type === "prob") weeks[wk].low = true;
     });
+    var hasSixDayWeek = Object.values(weeks).some(function(w) { return w.days >= 6; });
     Object.values(weeks).forEach(function(w) {
       var wh = w.h;
       var br = getBreak(wh);
       var ac = wh - br;
       var pay = ac * W;
       var restPay = Math.min(ac / 40, 1) * W * 8;
-      // 휴무가 있고 대체로 6일이 안 되면 주휴 0
-      if (w.off > 0 && w.days < 5) restPay = 0;
+      // 휴무가 있고 5일 미만이면 주휴 0. 단, 다른 주가 대체로 6일 이상이면 정상
+      if (w.off > 0 && w.days < 5 && !hasSixDayWeek) restPay = 0;
       if (w.low) restPay *= 0.9;
       tH += wh; aH += ac; pre += (w.low ? pay * 0.9 : pay) + restPay;
       totalRest += restPay;
