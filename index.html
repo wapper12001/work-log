@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V129</title>
+  <title>근무내역 V130</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V129</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V130</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -363,7 +363,9 @@
     <div class="topfields">
       <label class="field"><span data-ko="점장 전화번호">점장 전화번호</span><input id="phone" type="tel" inputmode="tel" placeholder="010-0000-0000"></label>
       <p id="phone-error" class="err"></p>
-      <label class="field"><span data-ko="근무자 이름">근무자 이름</span><input id="worker" type="text" placeholder="이름"></label>
+      <label class="field"><span data-ko="근무자 이름">근무자 이름</span>
+        <select id="worker-sel" style="margin-bottom:4px;"><option value="">직접 입력 / 선택</option></select>
+        <input id="worker" type="text" placeholder="이름"></label>
       <label class="field"><span data-ko="근무개월수">근무개월수</span><select id="months"></select></label>
       <div class="field">
         <span data-ko="근무시간대">근무시간대</span>
@@ -540,7 +542,51 @@
       try{localStorage.setItem("work-log-worker-months", String(state.months));}catch(e){}
       try{localStorage.setItem("work-log-shift", state.slot);}catch(e){}
       try{localStorage.setItem("work-log-lang", state.lang);}catch(e){}
+      try { if (typeof saveWorkerMonth === "function") saveWorkerMonth(); } catch(e) {}
     }
+
+    function workersStore() {
+      try { return JSON.parse(localStorage.getItem("cu_workers_data") || "{}"); } catch(e) { return {}; }
+    }
+    function workersSave(ws) {
+      try { localStorage.setItem("cu_workers_data", JSON.stringify(ws)); } catch(e) {}
+    }
+    function fillWorkerSel() {
+      var sel = document.getElementById("worker-sel");
+      if (!sel) return;
+      var ws = workersStore();
+      var cur = sel.value;
+      sel.innerHTML = '<option value="">직접 입력 / 선택</option>' + Object.keys(ws).map(function(n){
+        return '<option value="' + n + '">' + n + '</option>';
+      }).join("");
+      if (cur) sel.value = cur;
+    }
+    function loadWorkerMonth(name) {
+      if (!name) return;
+      var ws = workersStore();
+      var w = ws[name];
+      if (!w) return;
+      state.worker = name;
+      workerEl.value = name;
+      var mk = state.year + "-" + state.month;
+      state.store[key()] = (w.months && w.months[mk]) ? JSON.parse(JSON.stringify(w.months[mk])) : {};
+      save();
+      render();
+    }
+    function saveWorkerMonth() {
+      var name = (state.worker || "").trim();
+      if (!name) return;
+      var ws = workersStore();
+      if (!ws[name]) ws[name] = { breakMode: "edu", months: {} };
+      var mk = state.year + "-" + state.month;
+      ws[name].months[mk] = state.store[key()] || {};
+      workersSave(ws);
+    }
+    fillWorkerSel();
+    var wsel = document.getElementById("worker-sel");
+    if (wsel) wsel.onchange = function() {
+      if (wsel.value) loadWorkerMonth(wsel.value);
+    };
     function key() { return state.year + "-" + state.month; }
     function cleanRec(rec) {
       if (!rec || typeof rec !== "object") return null;
@@ -1040,7 +1086,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V129</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V130</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1061,6 +1107,15 @@
       <div id="admin-progress-bar" style="width:0%;height:100%;background:#2980b9;transition:width 0.3s;"></div>
     </div>
     <div id="admin-result" style="margin-top:12px;"></div>
+    <hr style="margin:20px 0;border:none;border-top:1px solid #ddd;">
+    <h3 style="margin:0 0 8px;">이번 달 모아보기</h3>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <input id="admin-col-y" type="number" value="2026" style="width:80px;padding:8px;border:1px solid #ddd;border-radius:6px;">
+      <input id="admin-col-m" type="number" value="11" min="1" max="12" style="width:60px;padding:8px;border:1px solid #ddd;border-radius:6px;">
+      <button id="admin-col-go" type="button" style="padding:8px 12px;background:#555;color:#fff;border:none;border-radius:6px;cursor:pointer;">조회</button>
+    </div>
+    <div id="admin-collect"></div>
+    <button id="admin-email" type="button" style="width:100%;margin-top:8px;padding:12px;background:#ccc;color:#666;border:none;border-radius:8px;cursor:not-allowed;">이메일로 보내기 (준비중)</button>
   </div>
 </div>
 <div id="mode-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999999;align-items:center;justify-content:center;">
@@ -1074,7 +1129,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V129</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V130</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1126,7 +1181,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V129";
+  var CURRENT_VER = "V130";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1246,9 +1301,46 @@
       };
     });
   }
+
+  function adminRenderCollect() {
+    var yEl = document.getElementById("admin-col-y");
+    var mEl = document.getElementById("admin-col-m");
+    var box = document.getElementById("admin-collect");
+    if (!box) return;
+    var y = Number(yEl && yEl.value) || new Date().getFullYear();
+    var m = Number(mEl && mEl.value) || (new Date().getMonth()+1);
+    var mk = y + "-" + m;
+    var ws = {};
+    try { ws = JSON.parse(store.get("cu_workers_data") || "{}"); } catch(e) {}
+    adminLoad();
+    var names = {};
+    adminWorkers.forEach(function(w){ names[w.name] = w; });
+    Object.keys(ws).forEach(function(n){ if (!names[n]) names[n] = { name: n, breakMode: ws[n].breakMode }; });
+    var h = "<table style='width:100%;font-size:13px;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;'><tr style='background:#f0f0f0;'><th style='text-align:left;padding:8px;'>이름</th><th style='padding:8px;'>일수</th><th style='padding:8px;'>시간</th><th style='padding:8px;'>휴게</th><th style='padding:8px;'>상태</th></tr>";
+    var list = Object.keys(names);
+    if (!list.length) { box.innerHTML = "<p style='color:#888;font-size:13px;'>등록된 알바가 없습니다.</p>"; return; }
+    list.forEach(function(name) {
+      var w = names[name];
+      var days = (ws[name] && ws[name].months && ws[name].months[mk]) || {};
+      var cnt = 0, hrs = 0;
+      Object.keys(days).forEach(function(d){ if (days[d] && days[d].hours) { cnt++; hrs += Number(days[d].hours)||0; } });
+      var mode = (w.breakMode === "always") ? "항상" : "교육만";
+      var st = cnt ? "입력됨" : "없음";
+      h += "<tr><td style='padding:8px;border-top:1px solid #eee;'>" + name + "</td><td style='padding:8px;text-align:center;border-top:1px solid #eee;'>" + cnt + "</td><td style='padding:8px;text-align:center;border-top:1px solid #eee;'>" + hrs + "</td><td style='padding:8px;text-align:center;border-top:1px solid #eee;'>" + mode + "</td><td style='padding:8px;text-align:center;border-top:1px solid #eee;color:" + (cnt?"#1b6b45":"#c00") + ";'>" + st + "</td></tr>";
+    });
+    h += "</table>";
+    box.innerHTML = h;
+  }
+  var colGo = document.getElementById("admin-col-go");
+  if (colGo) colGo.onclick = adminRenderCollect;
+  var colY = document.getElementById("admin-col-y");
+  if (colY) colY.value = new Date().getFullYear();
+  var colM = document.getElementById("admin-col-m");
+  if (colM) colM.value = new Date().getMonth()+1;
+
   function showAdmin() {
     var ov = document.getElementById("admin-overlay");
-    if (ov) { ov.style.display = "block"; adminRender(); }
+    if (ov) { ov.style.display = "block"; adminRender(); adminRenderCollect(); }
   }
   function showMode() {
     var m = document.getElementById("mode-modal");
@@ -1334,7 +1426,21 @@
         try { all = JSON.parse(store.get("cu_admin_days") || "{}"); } catch(e) {}
         all[key] = { year: rv.year, month: rv.month, days: rv.recs, breakMode: rv.worker.breakMode };
         store.set("cu_admin_days", JSON.stringify(all));
+        var ws = {};
+        try { ws = JSON.parse(store.get("cu_workers_data") || "{}"); } catch(e) {}
+        if (!ws[rv.worker.name]) ws[rv.worker.name] = { breakMode: rv.worker.breakMode, months: {} };
+        ws[rv.worker.name].breakMode = rv.worker.breakMode;
+        var mk = rv.year + "-" + rv.month;
+        var dayMap = {};
+        Object.keys(rv.recs).forEach(function(d) {
+          var r = rv.recs[d];
+          if (!r || !r.hours) return;
+          dayMap[d] = { type: r.type || "full", hours: r.hours };
+        });
+        ws[rv.worker.name].months[mk] = dayMap;
+        store.set("cu_workers_data", JSON.stringify(ws));
         adminShowPay(rv.worker, rv.year, rv.month, rv.recs);
+        adminRenderCollect();
       };
     }
     draw();
