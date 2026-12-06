@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V103</title>
+  <title>근무내역 V105</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,7 +345,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V103</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V105</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1092,7 +1092,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V103";
+  var CURRENT_VER = "V105";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1195,16 +1195,25 @@
         '<div id="emp-cal" style="background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;"></div>' +
         '<div id="emp-sum" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;"></div>' +
         '<div id="emp-res" style="background:#fff;border-radius:10px;padding:12px;"></div>' +
-        '<div style="display:flex;gap:8px;margin-top:12px;">' +
-          '<button id="emp-open-pay" style="flex:1;padding:12px;background:#fff;border:1px solid #ddd;border-radius:999px;cursor:pointer;font-weight:600;">급여내역</button>' +
-          '<button id="emp-open-send" style="flex:1;padding:12px;background:#1b6b45;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:600;">달력 이미지로 전송</button>' +
+        '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">' +
+          '<button id="emp-open-pay" style="flex:1;min-width:90px;padding:12px;background:#fff;border:1px solid #ddd;border-radius:999px;cursor:pointer;font-weight:600;">급여내역</button>' +
+          '<button id="emp-open-send" style="flex:1;min-width:90px;padding:12px;background:#1b6b45;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:600;">달력 이미지로 전송</button>' +
+          '<button id="emp-upload" style="flex:1;min-width:90px;padding:12px;background:#2980b9;color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:600;">이미지로 입력</button>' +
         '</div>' +
+        '<input type="file" id="emp-file" accept="image/*" style="display:none">' +
+        '<div id="emp-ocr-status" style="margin-top:6px;font-size:13px;color:#666;min-height:16px;"></div>' +
         '<button id="emp-reset" style="width:100%;margin-top:8px;padding:8px;background:#fff;color:#888;border:1px solid #ddd;border-radius:6px;cursor:pointer;font-size:13px;">전체 새로고침</button>' +
       '</div>';
       initEmp();
       document.getElementById("emp-open-pay").onclick = empShowPay;
       document.getElementById("emp-open-send").onclick = empShowSend;
       document.getElementById("emp-reset").onclick = empDoReset;
+      var upBtn = document.getElementById("emp-upload");
+      var upFile = document.getElementById("emp-file");
+      if (upBtn && upFile) {
+        upBtn.onclick = function() { upFile.click(); };
+        upFile.onchange = empHandleImage;
+      }
     }
   }
 
@@ -1355,6 +1364,48 @@
         empRender();
       };
     }
+  };
+
+  window.empHandleImage = async function(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var status = document.getElementById("emp-ocr-status");
+    if (status) status.textContent = "이미지 분석 중...";
+    try {
+      var reader = new FileReader();
+      var dataUrl = await new Promise(function(resolve, reject) {
+        reader.onload = function() { resolve(reader.result); };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      var res = await fetch("https://rfctnigrqzdqnpavwlyi.supabase.co/functions/v1/parse-calendar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: dataUrl, year: eY, month: eM })
+      });
+      var data = await res.json();
+      if (data.error) throw new Error(data.error);
+      var days = data.days || [];
+      var count = 0;
+      days.forEach(function(d) {
+        if (!d.day || d.day < 1 || d.day > 31) return;
+        var ds = eY + "-" + String(eM).padStart(2,"0") + "-" + String(d.day).padStart(2,"0");
+        var rec = eD[ds] || {};
+        if (d.hours > 0) rec.hours = Number(d.hours);
+        if (d.type && d.type !== "sub") rec.type = d.type;
+        if (d.type === "sub") rec.extra = "sub";
+        eD[ds] = rec;
+        count++;
+      });
+      if (count) empSave();
+      if (status) status.textContent = "분석 완료: " + count + "건";
+      alert("인식된 근무일: " + count + "건\n달력을 확인하고 필요하면 수정하세요.");
+      empRender();
+    } catch (e) {
+      if (status) status.textContent = "인식 실패";
+      alert("이미지 인식에 실패했습니다: " + (e.message || e));
+    }
+    ev.target.value = "";
   };
   window.empCalc = function() {
     var W = 10320, tH = 0, aH = 0, pre = 0, weeks = {};
