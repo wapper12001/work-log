@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V175</title>
+  <title>근무내역 V176</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,10 +345,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V175</div>
+<div id="app-ver">V176</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V175</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V176</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1267,7 +1267,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V175</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V176</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:960px;margin:0 auto;padding:16px;">
@@ -1306,7 +1306,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V175</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V176</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1358,7 +1358,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V175";
+  var CURRENT_VER = "V176";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1636,12 +1636,7 @@
       var reportM = m + 1, reportY = y;
       if (reportM > 12) { reportM = 1; reportY++; }
       h += "<div style='font-weight:700;margin-bottom:6px;'>아르바이트 근무현황, 급료지급내역서 (" + reportY + "년 " + reportM + "월 신고: " + m + "월 근무 내역)</div>";
-      h += "<div style='border:2px solid #111;display:flex;gap:18px;padding:8px 10px;margin-bottom:8px;font-size:13px;background:#fff;'>";
-      h += "<span>점코드:</span>";
-      h += "<span>점포명: <strong>" + storeName + "</strong></span>";
-      h += "<span>사업자번호:</span>";
-      h += "<span>대표자:</span>";
-      h += "</div>";
+      h += "<div style='border:2px solid #111;padding:8px 10px;margin-bottom:8px;font-size:13px;background:#fff;'>점포명: <strong>" + storeName + "</strong></div>";
       h += "<div style='margin-bottom:8px;font-size:13px;color:#8c3d32;font-weight:700;'>별첨 : 두루누리 지원금 신청! ( 기타 실버, 장애인 고용 지원금등이 있으면 안내해주세요!)</div>";
       var b = "border:2px solid #111;padding:0;width:28px;height:28px;text-align:center;font-weight:600;";
       var gray = "background:#d9d9d9;";
