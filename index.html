@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V159</title>
+  <title>근무내역 V160</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V159</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V160</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V159</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V160</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1309,7 +1309,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V159</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V160</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1361,7 +1361,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V159";
+  var CURRENT_VER = "V160";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1517,8 +1517,8 @@
           '<td style="padding:8px;border-top:1px solid #eee;font-weight:700;color:#1b6b45;">' + (w.no || "-") + '</td>' +
           '<td style="padding:8px;border-top:1px solid #eee;font-weight:600;">' + (w.name || "") + '</td>' +
           '<td style="padding:8px;border-top:1px solid #eee;"><select data-i="' + w._i + '" class="admin-mode" style="padding:6px;border:1px solid #ddd;border-radius:6px;">' +
-            '<option value="edu"' + (mode==="edu"?" selected":"") + '>교육만</option>' +
-            '<option value="always"' + (mode==="always"?" selected":"") + '>항상 적용</option>' +
+            '<option value="edu"' + (mode==="edu"?" selected":"") + '>N</option>' +
+            '<option value="always"' + (mode==="always"?" selected":"") + '>Y</option>' +
           '</select></td>' +
           '<td style="padding:8px;border-top:1px solid #eee;"><button data-i="' + w._i + '" class="admin-edit" type="button" style="padding:6px 10px;background:#2980b9;color:#fff;border:none;border-radius:6px;cursor:pointer;">편집</button></td>' +
           '<td style="padding:8px;border-top:1px solid #eee;"><button data-i="' + w._i + '" class="admin-del" type="button" style="padding:6px 10px;background:#e74c3c;color:#fff;border:none;border-radius:6px;cursor:pointer;">삭제</button></td>' +
@@ -1604,7 +1604,7 @@
       h += "<table style='border-collapse:collapse;font-size:13px;border:2px solid #111;background:#fff;'>";
       h += "<tr><th rowspan='2' style='border:2px solid #111;padding:6px;min-width:70px;'>성명</th>";
       for (var d = 1; d <= 15; d++) h += "<th style='" + b + "'>" + d + "</th>";
-      h += "<th style='" + b + (dim < 31 ? gray : "") + "'></th>";
+      h += "<th style='" + b + gray + "'></th>";
       h += "<th rowspan='2' style='border:2px solid #111;padding:6px;'>세전급여</th></tr>";
       h += "<tr>";
       for (var d2 = 16; d2 <= 31; d2++) h += "<th style='" + b + "'>" + d2 + "</th>";
@@ -1617,7 +1617,7 @@
           var rec = days[day] || days[String(day)];
           h += "<td style='" + b + "color:#1b6b45;'>" + (rec && rec.hours ? "V" : "") + "</td>";
         }
-        h += "<td style='" + b + (dim < 31 ? gray : "") + "'></td>";
+        h += "<td style='" + b + gray + "'></td>";
         h += "<td rowspan='2' style='border:2px solid #111;padding:6px;text-align:right;white-space:nowrap;'>" + pre.toLocaleString() + "원</td></tr>";
         h += "<tr>";
         for (var day2 = 16; day2 <= 31; day2++) {
