@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V146</title>
+  <title>근무내역 V147</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V146</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V147</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V146</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V147</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1307,7 +1307,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V146</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V147</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1359,7 +1359,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V146";
+  var CURRENT_VER = "V147";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -2052,8 +2052,12 @@
       if (window._empTimer) clearInterval(window._empTimer);
       var ep = document.getElementById("emp-progress");
       if (ep) ep.style.display = "none";
-      if (status) status.textContent = "분석 완료: " + count + "건";
-      alert("인식된 근무일: " + count + "건\n달력을 확인하고 필요하면 수정하세요.");
+      var prefix = eY + "-" + String(eM).padStart(2,"0") + "-";
+      var calCount = Object.keys(eD).filter(function(ds) {
+        return ds.indexOf(prefix) === 0 && eD[ds] && (eD[ds].hours || eD[ds].extra);
+      }).length;
+      if (status) status.textContent = "달력 " + calCount + "건 (이번 인식 " + count + "건)";
+      alert("달력 " + calCount + "건\n이번 인식 " + count + "건\n달력을 확인하고 필요하면 수정하세요.");
       empRender();
     } catch (e) {
       if (window._empTimer) clearInterval(window._empTimer);
