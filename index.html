@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V142</title>
+  <title>근무내역 V143</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V142</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V143</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V142</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V143</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1307,7 +1307,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V142</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V143</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1359,7 +1359,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V142";
+  var CURRENT_VER = "V143";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -2125,18 +2125,19 @@
     } else {
       weekBox.innerHTML = "";
     }
+    window._empPay = { totalRest: totalRest, pre: pre, emp: emp, pen: pen, hl: hl, lt: lt, tax: tax, loc: loc, net: net, retire: retire };
     document.getElementById("emp-res").innerHTML = 
       '<table style="width:100%;font-size:13px;border-collapse:collapse;">' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">주휴수당</td><td style="text-align:right;padding:6px 0;border-bottom:1px solid #eee;color:#2980b9">' + fmt(totalRest) + '</td></tr>' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">세전급여</td><td style="text-align:right;padding:6px 0;border-bottom:1px solid #eee">' + fmt(pre) + '</td></tr>' +
-      '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">퇴직금 누적 (월)</td><td style="text-align:right;padding:6px 0;border-bottom:1px solid #eee;color:#8e44ad">' + fmt(retire) + '</td></tr>' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">고용보험</td><td style="text-align:right;color:#c00;padding:6px 0;border-bottom:1px solid #eee">-' + fmt(emp) + '</td></tr>' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">국민연금</td><td style="text-align:right;color:#c00;padding:6px 0;border-bottom:1px solid #eee">-' + fmt(pen) + '</td></tr>' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">건강보험</td><td style="text-align:right;color:#c00;padding:6px 0;border-bottom:1px solid #eee">-' + fmt(hl) + '</td></tr>' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">장기요양</td><td style="text-align:right;color:#c00;padding:6px 0;border-bottom:1px solid #eee">-' + fmt(lt) + '</td></tr>' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">소득세</td><td style="text-align:right;color:#c00;padding:6px 0;border-bottom:1px solid #eee">-' + fmt(tax) + '</td></tr>' +
       '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">지방소득세</td><td style="text-align:right;color:#c00;padding:6px 0;border-bottom:1px solid #eee">-' + fmt(loc) + '</td></tr>' +
-      '<tr style="background:#e7f3ec;font-weight:700"><td style="padding:8px 0">세후수령액</td><td style="text-align:right;color:#1b6b45;padding:8px 0">' + fmt(net) + '</td></tr></table>';
+      '<tr style="background:#e7f3ec;font-weight:700"><td style="padding:8px 0">세후수령액</td><td style="text-align:right;color:#1b6b45;padding:8px 0">' + fmt(net) + '</td></tr>' +
+      '<tr><td style="padding:6px 0;">퇴직금 누적 (월)</td><td style="text-align:right;padding:6px 0;color:#8e44ad">' + fmt(retire) + '</td></tr></table>';
   };
   
   window.doReset = function() {
@@ -2242,7 +2243,7 @@
     var first = new Date(eY, eM - 1, 1).getDay();
     var total = new Date(eY, eM, 0).getDate();
     var rows = Math.ceil((first + total) / 7);
-    var head = 80, foot = 240;
+    var head = 80, foot = 300;
     var height = pad + head + weekH + rows * cellH + foot + pad;
     var canvas = document.createElement("canvas");
     var scale = 2;
@@ -2301,43 +2302,33 @@
       }
     }
     var payTop = originY + rows * cellH + 28;
-    var W = 10320, tH = 0, aH = 0, pre = 0, weeks = {};
-    Object.keys(eD).forEach(function(ds) {
-      var rec = eD[ds];
-      if (!rec || !rec.hours) return;
-      var dt = new Date(ds), sun = new Date(dt);
-      sun.setDate(dt.getDate() - dt.getDay());
-      var wk = sun.toISOString().split("T")[0];
-      if (!weeks[wk]) weeks[wk] = 0;
-      weeks[wk] += rec.hours;
-    });
-    Object.values(weeks).forEach(function(wh) {
-      var br = getBreak(wh);
-      var ac = wh - br, pay = ac * W;
-      var rest = ac >= 15 ? Math.min(ac / 40, 1) * W * 8 : 0;
-      tH += wh; aH += ac; pre += pay + rest;
-    });
-    var emp = pre * 0.009, pen = pre * 0.045, hl = pre * 0.03545, lt = hl * 0.1295;
-    var tax = getTax(pre);
-    var loc = Math.floor(tax * 0.1 / 10) * 10;
-    var net = pre - emp - pen - hl - lt - tax - loc;
-    var retire = pre / 12;
-    var fmt = function(n) { return Math.round(n).toLocaleString() + "원"; };
-    ctx.font = "500 14px " + font;
+    var p = window._empPay || {};
+    var fmt = function(n) { return Math.round(n || 0).toLocaleString() + "원"; };
+    var lines = [
+      ["주휴수당", fmt(p.totalRest), "#2980b9"],
+      ["세전급여", fmt(p.pre), "#1c1915"],
+      ["고용보험", "-" + fmt(p.emp), "#c00"],
+      ["국민연금", "-" + fmt(p.pen), "#c00"],
+      ["건강보험", "-" + fmt(p.hl), "#c00"],
+      ["장기요양", "-" + fmt(p.lt), "#c00"],
+      ["소득세", "-" + fmt(p.tax), "#c00"],
+      ["지방소득세", "-" + fmt(p.loc), "#c00"],
+      ["세후수령액", fmt(p.net), "#1b6b45"],
+      ["퇴직금 누적 (월)", fmt(p.retire), "#8e44ad"]
+    ];
+    ctx.font = "600 16px " + font;
     ctx.fillStyle = "#1c1915";
-    ctx.fillText("실근로 " + aH.toFixed(1) + "h", pad, payTop);
-    ctx.fillText("세전급여 " + fmt(pre), pad, payTop + 20);
-    ctx.fillText("퇴직금 누적 " + fmt(retire), pad, payTop + 40);
-    ctx.fillStyle = "#c00";
-    ctx.fillText("고용보험 -" + fmt(emp), pad, payTop + 60);
-    ctx.fillText("국민연금 -" + fmt(pen), pad, payTop + 80);
-    ctx.fillText("건강보험 -" + fmt(hl), pad, payTop + 100);
-    ctx.fillText("장기요양 -" + fmt(lt), pad, payTop + 120);
-    ctx.fillText("소득세 -" + fmt(tax), pad, payTop + 140);
-    ctx.fillText("지방소득세 -" + fmt(loc), pad, payTop + 160);
-    ctx.fillStyle = "#1b6b45";
-    ctx.font = "700 16px " + font;
-    ctx.fillText("세후수령액 " + fmt(net), pad, payTop + 186);
+    ctx.fillText(name + " " + eY + "년 " + eM + "월 급여내역", pad, payTop);
+    lines.forEach(function(line, i) {
+      var y = payTop + 28 + i * 22;
+      ctx.font = line[0] === "세후수령액" ? "700 15px " + font : "500 14px " + font;
+      ctx.fillStyle = "#1c1915";
+      ctx.fillText(line[0], pad, y);
+      ctx.fillStyle = line[2];
+      ctx.textAlign = "right";
+      ctx.fillText(line[1], width - pad, y);
+      ctx.textAlign = "left";
+    });
     return new Promise(function(resolve) { canvas.toBlob(resolve, "image/png"); });
   }
   window.initEmp = function() { empLoad(); empRender(); };
