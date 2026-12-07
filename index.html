@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V144</title>
+  <title>근무내역 V145</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V144</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V145</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V144</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V145</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1307,7 +1307,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V144</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V145</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1359,7 +1359,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V144";
+  var CURRENT_VER = "V145";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1766,6 +1766,7 @@
           '<span id="emp-m" style="font-weight:600;min-width:100px;text-align:center;"></span>' +
           '<button onclick="empChg(1)" style="width:32px;height:32px;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;">▶</button>' +
           '<input id="emp-n" placeholder="이름" style="padding:6px;border:1px solid #ddd;border-radius:6px;width:80px;margin-left:auto;">' +
+          '<input id="emp-no" placeholder="사번" style="padding:6px;border:1px solid #ddd;border-radius:6px;width:70px;">' +
         '</div>' +
         '<div id="emp-cal" style="background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;"></div>' +
         '<div id="emp-sum" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;"></div>' +
@@ -1788,6 +1789,24 @@
       document.getElementById("emp-open-send").onclick = empShowSend;
       document.getElementById("emp-clear").onclick = empDoClear;
       document.getElementById("emp-recalc").onclick = empDoRecalc;
+      var empN = document.getElementById("emp-n");
+      if (empN) empN.oninput = function() {
+        var noEl = document.getElementById("emp-no");
+        var hint = document.getElementById("emp-dup-hint");
+        if (!hint) {
+          hint = document.createElement("div");
+          hint.id = "emp-dup-hint";
+          hint.style.cssText = "font-size:12px;color:#c0392b;margin:-6px 0 8px;text-align:right;";
+          empN.parentNode.parentNode.insertBefore(hint, empN.parentNode.nextSibling);
+        }
+        var nm = (empN.value || "").trim();
+        var aw = [];
+        try { aw = JSON.parse(localStorage.getItem("cu_admin_workers") || "[]"); } catch(e) {}
+        var found = aw.filter(function(w){ return w.name === nm; });
+        if (found.length === 1) { noEl.value = found[0].no || ""; hint.textContent = ""; }
+        else if (found.length > 1) { hint.textContent = "동명이인이 있습니다. 점장님과 통화 후 사번을 선택하세요."; }
+        else hint.textContent = "";
+      };
       var upBtn = document.getElementById("emp-upload");
       var upFile = document.getElementById("emp-file");
       if (upBtn && upFile) {
@@ -1844,7 +1863,9 @@
     eWeekRest = {};
     var nameEl = document.getElementById("emp-n");
     if (nameEl) nameEl.value = "";
-    try { store.set("cu_emp_n", ""); } catch(e) {}
+    var noEl = document.getElementById("emp-no");
+    if (noEl) noEl.value = "";
+    try { store.set("cu_emp_n", ""); store.set("cu_emp_no", ""); } catch(e) {}
     empSave();
     empRender();
   }
@@ -1879,12 +1900,15 @@
       store.set("cu_emp", JSON.stringify(all));
       var n = document.getElementById("emp-n").value;
       if (n) store.set("cu_emp_n", n);
+      var no = (document.getElementById("emp-no") || {}).value || "";
+      store.set("cu_emp_no", no);
       alert("저장됨");
     } catch(e) {}
   };
   window.empRender = function() {
     document.getElementById("emp-m").textContent = eY + "년 " + eM + "월";
     try { document.getElementById("emp-n").value = store.get("cu_emp_n") || ""; } catch(e) {}
+    try { document.getElementById("emp-no").value = store.get("cu_emp_no") || ""; } catch(e) {}
     var first = new Date(eY, eM - 1, 1).getDay();
     var days = new Date(eY, eM, 0).getDate();
     var h = '<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;color:#888;margin-bottom:6px;"><span style="color:#c00">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span style="color:#06c">토</span></div>';
