@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V165</title>
+  <title>근무내역 V166</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V165</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V166</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V165</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V166</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1277,16 +1277,6 @@
     <p style="font-size:12px;color:#888;margin:0 0 12px;">N: 교육일에만 휴게 차감<br>Y: 모든 근무일에 휴게 차감</p>
     <h3 style="margin:0 0 12px;">알바 휴게 설정</h3>
     <div id="admin-list"></div>
-    <hr style="margin:20px 0;border:none;border-top:1px solid #ddd;">
-    <h3 style="margin:0 0 12px;">이미지로 근무 입력</h3>
-    <select id="admin-worker-sel" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:8px;"></select>
-    <button id="admin-upload" type="button" style="width:100%;padding:12px;background:#2980b9;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">이미지로 입력</button>
-    <input type="file" id="admin-file" accept="image/*" style="display:none">
-    <div id="admin-ocr-status" style="margin-top:8px;font-size:13px;color:#666;min-height:18px;"></div>
-    <div id="admin-progress" style="display:none;margin-top:6px;background:#e0e0e0;border-radius:6px;height:8px;overflow:hidden;">
-      <div id="admin-progress-bar" style="width:0%;height:100%;background:#2980b9;transition:width 0.3s;"></div>
-    </div>
-    <div id="admin-result" style="margin-top:12px;"></div>
     <hr style="margin:20px 0;border:none;border-top:1px solid #ddd;">
     <h3 style="margin:0 0 8px;">급여명세양식</h3>
     <div style="display:flex;gap:8px;margin-bottom:8px;">
@@ -1311,7 +1301,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V165</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V166</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1363,7 +1353,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V165";
+  var CURRENT_VER = "V166";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
