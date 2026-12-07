@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V153</title>
+  <title>근무내역 V154</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V153</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V154</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V153</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V154</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1288,7 +1288,7 @@
     </div>
     <div id="admin-result" style="margin-top:12px;"></div>
     <hr style="margin:20px 0;border:none;border-top:1px solid #ddd;">
-    <h3 style="margin:0 0 8px;">이번 달 모아보기</h3>
+    <h3 style="margin:0 0 8px;">급여명세양식</h3>
     <div style="display:flex;gap:8px;margin-bottom:8px;">
       <input id="admin-col-y" type="number" value="2026" style="width:80px;padding:8px;border:1px solid #ddd;border-radius:6px;">
       <input id="admin-col-m" type="number" value="11" min="1" max="12" style="width:60px;padding:8px;border:1px solid #ddd;border-radius:6px;">
@@ -1309,7 +1309,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V153</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V154</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1361,7 +1361,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V153";
+  var CURRENT_VER = "V154";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1554,6 +1554,26 @@
     });
   }
 
+  function adminEduRestMin(hours) {
+    if (hours <= 0) return 0;
+    return (hours <= 1 ? hours : hours - 1) * 10;
+  }
+  function adminPreTax(w, days) {
+    var W = 10320, gross = 0;
+    var always = w.breakMode === "always";
+    Object.keys(days).forEach(function(d) {
+      var r = days[d];
+      if (!r || !r.hours) return;
+      var hrs = Number(r.hours) || 0;
+      var isEdu = r.type === "edu";
+      var isProb = r.type === "prob";
+      var rest = (always || isEdu) ? adminEduRestMin(hrs) : 0;
+      var paid = Math.max(0, hrs - rest / 60);
+      var rate = (isEdu || isProb) ? 0.9 : 1;
+      gross += paid * W * rate;
+    });
+    return Math.round(gross);
+  }
   function adminRenderCollect() {
     var yEl = document.getElementById("admin-col-y");
     var mEl = document.getElementById("admin-col-m");
@@ -1561,26 +1581,34 @@
     if (!box) return;
     var y = Number(yEl && yEl.value) || new Date().getFullYear();
     var m = Number(mEl && mEl.value) || (new Date().getMonth()+1);
+    var dim = new Date(y, m, 0).getDate();
     var mk = y + "-" + m;
     var ws = {};
     try { ws = JSON.parse(store.get("cu_workers_data") || "{}"); } catch(e) {}
     adminLoad();
-    var names = {};
-    adminWorkers.forEach(function(w){ names[w.name] = w; });
-    Object.keys(ws).forEach(function(n){ if (!names[n]) names[n] = { name: n, breakMode: ws[n].breakMode }; });
-    var h = "<table style='width:100%;font-size:13px;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;'><tr style='background:#f0f0f0;'><th style='text-align:left;padding:8px;'>이름</th><th style='padding:8px;'>일수</th><th style='padding:8px;'>시간</th><th style='padding:8px;'>휴게</th><th style='padding:8px;'>상태</th></tr>";
-    var list = Object.keys(names);
-    if (!list.length) { box.innerHTML = "<p style='color:#888;font-size:13px;'>등록된 알바가 없습니다.</p>"; return; }
-    list.forEach(function(name) {
-      var w = names[name];
-      var days = (ws[name] && ws[name].months && ws[name].months[mk]) || {};
-      var cnt = 0, hrs = 0;
-      Object.keys(days).forEach(function(d){ if (days[d] && days[d].hours) { cnt++; hrs += Number(days[d].hours)||0; } });
-      var mode = (w.breakMode === "always") ? "항상" : "교육만";
-      var st = cnt ? "입력됨" : "없음";
-      h += "<tr><td style='padding:8px;border-top:1px solid #eee;'>" + name + "</td><td style='padding:8px;text-align:center;border-top:1px solid #eee;'>" + cnt + "</td><td style='padding:8px;text-align:center;border-top:1px solid #eee;'>" + hrs + "</td><td style='padding:8px;text-align:center;border-top:1px solid #eee;'>" + mode + "</td><td style='padding:8px;text-align:center;border-top:1px solid #eee;color:" + (cnt?"#1b6b45":"#c00") + ";'>" + st + "</td></tr>";
+    var list = adminWorkers.slice().sort(function(a, b) {
+      return ((a.store || "") + a.name).localeCompare((b.store || "") + b.name);
     });
-    h += "</table>";
+    if (!list.length) { box.innerHTML = "<p style='color:#888;font-size:13px;'>등록된 알바가 없습니다.</p>"; return; }
+    var h = "<div style='overflow:auto;background:#fff;border-radius:8px;padding:8px;'>";
+    h += "<div style='font-weight:700;margin-bottom:8px;'>아르바이트 근무현황, 급료지급내역서 (" + y + "년 " + m + "월)</div>";
+    h += "<table style='border-collapse:collapse;font-size:11px;min-width:900px;'>";
+    h += "<tr style='background:#f4f1ea;'><th style='border:1px solid #ddd;padding:4px;'>점포명</th><th style='border:1px solid #ddd;padding:4px;'>이름</th>";
+    for (var d = 1; d <= dim; d++) h += "<th style='border:1px solid #ddd;padding:2px;width:18px;'>" + d + "</th>";
+    h += "<th style='border:1px solid #ddd;padding:4px;'>세전급여</th></tr>";
+    list.forEach(function(w) {
+      var days = (ws[w.name] && ws[w.name].months && ws[w.name].months[mk]) || {};
+      var pre = adminPreTax(w, days);
+      h += "<tr><td style='border:1px solid #ddd;padding:4px;white-space:nowrap;'>" + (w.store || "") + "</td>";
+      h += "<td style='border:1px solid #ddd;padding:4px;white-space:nowrap;'>" + (w.name || "") + "</td>";
+      for (var day = 1; day <= dim; day++) {
+        var rec = days[day] || days[String(day)];
+        var mark = rec && rec.hours ? "V" : "";
+        h += "<td style='border:1px solid #ddd;text-align:center;color:#1b6b45;font-weight:700;'>" + mark + "</td>";
+      }
+      h += "<td style='border:1px solid #ddd;padding:4px;text-align:right;white-space:nowrap;'>" + pre.toLocaleString() + "원</td></tr>";
+    });
+    h += "</table></div>";
     box.innerHTML = h;
   }
   var colGo = document.getElementById("admin-col-go");
