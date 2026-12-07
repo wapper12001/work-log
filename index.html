@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V166</title>
+  <title>근무내역 V167</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V166</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V167</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,14 +1264,14 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V166</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V167</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
-  <div style="max-width:480px;margin:0 auto;padding:16px;">
-    <div style="display:flex;gap:8px;margin-bottom:8px;">
-      <input id="admin-new-store" placeholder="점포명" style="width:100px;padding:10px;border:1px solid #ddd;border-radius:8px;">
-      <input id="admin-new-name" placeholder="알바 이름" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;">
-      <button id="admin-add" type="button" style="padding:10px 16px;background:#1b6b45;color:#fff;border:none;border-radius:8px;cursor:pointer;">추가</button>
+  <div style="max-width:960px;margin:0 auto;padding:16px;">
+    <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:12px;">
+      <input id="admin-new-store" placeholder="점포명" style="width:120px;padding:10px;border:1px solid #ddd;border-radius:8px;">
+      <input id="admin-new-name" placeholder="알바 이름" style="flex:1;min-width:120px;padding:10px;border:1px solid #ddd;border-radius:8px;">
+      <button id="admin-add" type="button" style="padding:10px 16px;background:#1b6b45;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">추가</button>
       <button id="admin-renumber" type="button" style="padding:10px 12px;background:#fff;color:#1b6b45;border:1px solid #1b6b45;border-radius:8px;cursor:pointer;">사번 재정렬</button>
     </div>
     <p style="font-size:12px;color:#888;margin:0 0 12px;">N: 교육일에만 휴게 차감<br>Y: 모든 근무일에 휴게 차감</p>
@@ -1279,7 +1279,7 @@
     <div id="admin-list"></div>
     <hr style="margin:20px 0;border:none;border-top:1px solid #ddd;">
     <h3 style="margin:0 0 8px;">급여명세양식</h3>
-    <div style="display:flex;gap:8px;margin-bottom:8px;">
+    <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
       <input id="admin-col-y" type="number" value="2026" style="width:80px;padding:8px;border:1px solid #ddd;border-radius:6px;">
       <input id="admin-col-m" type="number" value="11" min="1" max="12" style="width:60px;padding:8px;border:1px solid #ddd;border-radius:6px;">
       <button id="admin-col-go" type="button" style="padding:8px 12px;background:#555;color:#fff;border:none;border-radius:6px;cursor:pointer;">조회</button>
@@ -1301,7 +1301,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V166</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V167</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1353,7 +1353,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V166";
+  var CURRENT_VER = "V167";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1770,8 +1770,8 @@
           "</div>";
       }
       h += "</div><button id='admin-confirm' type='button' style='width:100%;margin-top:12px;padding:12px;background:#1b6b45;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;'>확정 · 급여 계산</button></div>";
-      document.getElementById("admin-result").innerHTML = h;
-      document.getElementById("admin-result").querySelectorAll("[data-day]").forEach(function(cell) {
+      var ar = document.getElementById("admin-result"); if (ar) ar.innerHTML = h;
+      (document.getElementById("admin-result")||document.createElement("div")).querySelectorAll("[data-day]").forEach(function(cell) {
         cell.onclick = function() {
           var day = cell.dataset.day;
           var cur = (window._adminReview.recs[day] || {}).hours || "";
