@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V151</title>
+  <title>근무내역 V152</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V151</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V152</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V151</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V152</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1308,7 +1308,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V151</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V152</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1360,7 +1360,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V151";
+  var CURRENT_VER = "V152";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1614,10 +1614,15 @@
   document.getElementById("admin-add").onclick = function() {
     var name = (document.getElementById("admin-new-name").value || "").trim();
     var storeName = (document.getElementById("admin-new-store").value || "").trim();
-    if (!name) return;
+    if (!name) { alert("이름을 입력하세요"); return; }
+    if (!storeName) { alert("점포명을 입력하세요"); return; }
     adminLoad();
     var maxNo = 0;
-    adminWorkers.forEach(function(w){ var n = parseInt(w.no, 10); if (n > maxNo) maxNo = n; });
+    adminWorkers.forEach(function(w){
+      if ((w.store || "") !== storeName) return;
+      var n = parseInt(w.no, 10);
+      if (n > maxNo) maxNo = n;
+    });
     var no = String(maxNo + 1).padStart(3, "0");
     adminWorkers.push({ no: no, name: name, store: storeName, breakMode: "edu" });
     adminSave();
