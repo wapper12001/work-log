@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V155</title>
+  <title>근무내역 V156</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V155</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V156</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V155</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V156</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1309,7 +1309,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V155</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V156</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1361,7 +1361,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V155";
+  var CURRENT_VER = "V156";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1599,33 +1599,36 @@
       h += "<div style='overflow:auto;background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;margin-bottom:16px;'>";
       h += "<div style='font-weight:700;margin-bottom:6px;'>아르바이트 근무현황, 급료지급내역서 (" + y + "년 " + m + "월)</div>";
       h += "<div style='margin-bottom:8px;font-size:13px;'><strong>점포명: " + storeName + "</strong></div>";
-      h += "<table style='border-collapse:collapse;font-size:11px;'>";
-      h += "<tr style='background:#f4f1ea;'><th rowspan='2' style='border:1px solid #999;padding:6px;'>성명</th>";
-      h += "<th colspan='15' style='border:1px solid #999;padding:4px;'>근로일수</th>";
-      h += "<th rowspan='2' style='border:1px solid #999;padding:6px;'>세전급여</th></tr>";
+      var b = "border:2px solid #000;";
+      h += "<table style='border-collapse:collapse;font-size:12px;border:2px solid #000;'>";
+      h += "<tr style='background:#f4f1ea;'><th rowspan='2' style='" + b + "padding:6px;min-width:64px;'>성명</th>";
+      h += "<th colspan='16' style='" + b + "padding:4px;'>근로일수</th>";
+      h += "<th rowspan='2' style='" + b + "padding:6px;'>세전급여</th></tr>";
       h += "<tr style='background:#f4f1ea;'>";
-      for (var d = 1; d <= 15; d++) h += "<th style='border:1px solid #999;padding:2px;width:20px;'>" + d + "</th>";
-      h += "</tr>";
+      for (var d = 1; d <= 15; d++) h += "<th style='" + b + "padding:2px;width:22px;font-weight:600;'>" + d + "</th>";
+      h += "<th style='" + b + "background:#ddd;width:22px;'></th></tr>";
       groups[storeName].forEach(function(w) {
         var days = (ws[w.name] && ws[w.name].months && ws[w.name].months[mk]) || {};
         var pre = adminPreTax(w, days);
-        h += "<tr><td rowspan='2' style='border:1px solid #999;padding:6px;white-space:nowrap;font-weight:600;'>" + (w.name || "") + "</td>";
+        h += "<tr><td rowspan='2' style='" + b + "padding:6px;white-space:nowrap;font-weight:600;'>" + (w.name || "") + "</td>";
         for (var day = 1; day <= 15; day++) {
           var rec = days[day] || days[String(day)];
-          h += "<td style='border:1px solid #999;text-align:center;height:22px;color:#1b6b45;font-weight:700;'>" + (rec && rec.hours ? "V" : "") + "</td>";
+          h += "<td style='" + b + "text-align:center;height:24px;color:#1b6b45;font-weight:700;'>" + (rec && rec.hours ? "V" : "") + "</td>";
         }
-        h += "<td rowspan='2' style='border:1px solid #999;padding:6px;text-align:right;white-space:nowrap;'>" + pre.toLocaleString() + "원</td></tr>";
+        h += "<td style='" + b + "background:#ddd;'></td>";
+        h += "<td rowspan='2' style='" + b + "padding:6px;text-align:right;white-space:nowrap;'>" + pre.toLocaleString() + "원</td></tr>";
         h += "<tr>";
         for (var day2 = 16; day2 <= 31; day2++) {
-          if (day2 > dim) { h += "<td style='border:1px solid #999;background:#eee;'></td>"; continue; }
           var rec2 = days[day2] || days[String(day2)];
-          h += "<td style='border:1px solid #999;text-align:center;height:22px;color:#1b6b45;font-weight:700;'>" + (rec2 && rec2.hours ? "V" : "") + "</td>";
+          var mark = (day2 <= dim && rec2 && rec2.hours) ? "V" : "";
+          var bg = day2 > dim ? "background:#eee;" : "";
+          h += "<td style='" + b + bg + "text-align:center;height:24px;color:#1b6b45;font-weight:700;'>" + mark + "</td>";
         }
         h += "</tr>";
       });
-      h += "<tr style='background:#fafafa;font-size:10px;color:#888;'><td style='border:1px solid #999;'></td>";
-      for (var d2 = 16; d2 <= 30; d2++) h += "<td style='border:1px solid #999;text-align:center;'>" + d2 + "</td>";
-      h += "<td style='border:1px solid #999;text-align:center;'>31</td><td style='border:1px solid #999;'></td></tr>";
+      h += "<tr style='background:#fafafa;font-size:11px;'><td style='" + b + "'></td>";
+      for (var d2 = 16; d2 <= 31; d2++) h += "<td style='" + b + "text-align:center;font-weight:600;'>" + d2 + "</td>";
+      h += "<td style='" + b + "'></td></tr>";
       h += "</table></div>";
     });
     box.innerHTML = h;
