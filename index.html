@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V139</title>
+  <title>근무내역 V140</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V139</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V140</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V139</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V140</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1307,7 +1307,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V139</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V140</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1359,7 +1359,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V139";
+  var CURRENT_VER = "V140";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1778,12 +1778,16 @@
         '<input type="file" id="emp-file" accept="image/*" style="display:none">' +
         '<div id="emp-ocr-status" style="margin-top:6px;font-size:13px;color:#666;min-height:16px;"></div>' +
         '<div id="emp-progress" style="display:none;margin-top:6px;background:#e0e0e0;border-radius:6px;height:8px;overflow:hidden;"><div id="emp-progress-bar" style="width:0%;height:100%;background:#2980b9;transition:width 0.3s;"></div></div>' +
-        '<button id="emp-reset" style="width:100%;margin-top:8px;padding:8px;background:#fff;color:#888;border:1px solid #ddd;border-radius:6px;cursor:pointer;font-size:13px;">전체 새로고침</button>' +
+        '<div style="display:flex;gap:8px;margin-top:8px;">' +
+          '<button id="emp-clear" style="flex:1;padding:10px;background:#fff;color:#c0392b;border:1px solid #e6b0aa;border-radius:8px;cursor:pointer;font-weight:600;">데이터 전부 비우기</button>' +
+          '<button id="emp-recalc" style="flex:1;padding:10px;background:#fff;color:#1b6b45;border:1px solid #1b6b45;border-radius:8px;cursor:pointer;font-weight:600;">다시 계산</button>' +
+        '</div>' +
       '</div>';
       initEmp();
       document.getElementById("emp-open-pay").onclick = empShowPay;
       document.getElementById("emp-open-send").onclick = empShowSend;
-      document.getElementById("emp-reset").onclick = empDoReset;
+      document.getElementById("emp-clear").onclick = empDoClear;
+      document.getElementById("emp-recalc").onclick = empDoRecalc;
       var upBtn = document.getElementById("emp-upload");
       var upFile = document.getElementById("emp-file");
       if (upBtn && upFile) {
@@ -1834,12 +1838,16 @@
     document.getElementById("emp-kakao").onclick = share;
     document.getElementById("emp-sms").onclick = share;
   }
-  function empDoReset() {
+  function empDoClear() {
     if (!confirm("이번 달 근무 데이터를 모두 지우시겠습니까?")) return;
     eD = {};
+    eWeekRest = {};
     empSave();
     empRender();
-    alert("초기화되었습니다");
+  }
+  function empDoRecalc() {
+    empLoad();
+    empRender();
   }
   window.eY = new Date().getFullYear();
   window.eM = new Date().getMonth() + 1;
