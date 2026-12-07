@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V150</title>
+  <title>근무내역 V151</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V150</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V151</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V150</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V151</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1308,7 +1308,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V150</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V151</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1360,7 +1360,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V150";
+  var CURRENT_VER = "V151";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1497,20 +1497,33 @@
       if (!w.no) { w.no = String(i + 1).padStart(3, "0"); changed = true; }
     });
     if (changed) adminSave();
-    var h = '<div style="display:grid;grid-template-columns:52px 1fr 1fr auto auto auto;gap:6px;font-size:12px;color:#888;padding:0 4px 6px;"><span>사번</span><span>점포명</span><span>이름</span><span>휴게</span><span></span><span></span></div>';
+    var groups = {};
     adminWorkers.forEach(function(w, i) {
-      var mode = w.breakMode === "always" ? "always" : "edu";
-      h += '<div style="display:grid;grid-template-columns:52px 1fr 1fr auto auto auto;gap:6px;align-items:center;background:#fff;border-radius:8px;padding:10px;margin-bottom:8px;">' +
-        '<span style="font-weight:700;color:#1b6b45;">' + (w.no || "-") + '</span>' +
-        '<span>' + (w.store || "-") + '</span>' +
-        '<span style="font-weight:600;">' + (w.name || "이름없음") + '</span>' +
-        '<select data-i="' + i + '" class="admin-mode" style="padding:6px;border:1px solid #ddd;border-radius:6px;">' +
-          '<option value="edu"' + (mode==="edu"?" selected":"") + '>교육만</option>' +
-          '<option value="always"' + (mode==="always"?" selected":"") + '>항상 적용</option>' +
-        '</select>' +
-        '<button data-i="' + i + '" class="admin-edit" type="button" style="padding:8px 12px;background:#2980b9;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">편집</button>' +
-        '<button data-i="' + i + '" class="admin-del" type="button" style="padding:8px 12px;background:#e74c3c;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">삭제</button>' +
-      '</div>';
+      w._i = i;
+      var key = (w.store || "점포 없음");
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(w);
+    });
+    var h = "";
+    Object.keys(groups).sort().forEach(function(storeName) {
+      h += '<div style="margin:14px 0 6px;font-weight:700;color:#1b6b45;">' + storeName + '</div>';
+      h += '<table style="width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;font-size:13px;margin-bottom:8px;">';
+      h += '<tr style="background:#f4f1ea;"><th style="text-align:left;padding:8px;">점포명</th><th style="text-align:left;padding:8px;">사번</th><th style="text-align:left;padding:8px;">이름</th><th style="text-align:left;padding:8px;">휴게</th><th style="padding:8px;"></th><th style="padding:8px;"></th></tr>';
+      groups[storeName].forEach(function(w) {
+        var mode = w.breakMode === "always" ? "always" : "edu";
+        h += '<tr>' +
+          '<td style="padding:8px;border-top:1px solid #eee;">' + (w.store || "-") + '</td>' +
+          '<td style="padding:8px;border-top:1px solid #eee;font-weight:700;color:#1b6b45;">' + (w.no || "-") + '</td>' +
+          '<td style="padding:8px;border-top:1px solid #eee;font-weight:600;">' + (w.name || "") + '</td>' +
+          '<td style="padding:8px;border-top:1px solid #eee;"><select data-i="' + w._i + '" class="admin-mode" style="padding:6px;border:1px solid #ddd;border-radius:6px;">' +
+            '<option value="edu"' + (mode==="edu"?" selected":"") + '>교육만</option>' +
+            '<option value="always"' + (mode==="always"?" selected":"") + '>항상 적용</option>' +
+          '</select></td>' +
+          '<td style="padding:8px;border-top:1px solid #eee;"><button data-i="' + w._i + '" class="admin-edit" type="button" style="padding:6px 10px;background:#2980b9;color:#fff;border:none;border-radius:6px;cursor:pointer;">편집</button></td>' +
+          '<td style="padding:8px;border-top:1px solid #eee;"><button data-i="' + w._i + '" class="admin-del" type="button" style="padding:6px 10px;background:#e74c3c;color:#fff;border:none;border-radius:6px;cursor:pointer;">삭제</button></td>' +
+        '</tr>';
+      });
+      h += '</table>';
     });
     box.innerHTML = h;
     box.querySelectorAll(".admin-mode").forEach(function(sel) {
