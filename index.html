@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V141</title>
+  <title>근무내역 V142</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V141</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V142</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V141</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V142</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1307,7 +1307,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V141</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V142</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1359,7 +1359,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V141";
+  var CURRENT_VER = "V142";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -2086,10 +2086,9 @@
     var net = pre - emp - pen - hl - lt - tax - loc;
     var fmt = function(n) { return Math.round(n).toLocaleString() + "원"; };
     document.getElementById("emp-sum").innerHTML = 
-      '<div style="background:#fff;padding:10px;border-radius:6px;"><div style="font-size:11px;color:#888">총근로</div><div style="font-size:16px;font-weight:700">' + tH.toFixed(1) + 'h</div></div>' +
-      '<div style="background:#fff;padding:10px;border-radius:6px;"><div style="font-size:11px;color:#888">실근로</div><div style="font-size:16px;font-weight:700">' + aH.toFixed(1) + 'h</div></div>' +
-      '<div style="background:#fff;padding:10px;border-radius:6px;"><div style="font-size:11px;color:#888">세전</div><div style="font-size:16px;font-weight:700;color:#2980b9">' + fmt(pre) + '</div></div>' +
-      '<div style="background:#fff;padding:10px;border-radius:6px;"><div style="font-size:11px;color:#888">세후</div><div style="font-size:16px;font-weight:700;color:#1b6b45">' + fmt(net) + '</div></div>';
+      '<div style="background:#fff;padding:10px;border-radius:6px;"><div style="font-size:11px;color:#888">세전급여</div><div style="font-size:16px;font-weight:700;color:#2980b9">' + fmt(pre) + '</div></div>' +
+      '<div style="background:#fff;padding:10px;border-radius:6px;"><div style="font-size:11px;color:#888">세후급여</div><div style="font-size:16px;font-weight:700;color:#1b6b45">' + fmt(net) + '</div></div>' +
+      '<div style="background:#fff;padding:10px;border-radius:6px;"><div style="font-size:11px;color:#888">퇴직금 누적(월)</div><div style="font-size:16px;font-weight:700;color:#8e44ad">' + fmt(pre/12) + '</div></div>';
     var retire = pre / 12;
     var weekBox = document.getElementById("emp-week-rest");
     if (!weekBox) {
@@ -2111,7 +2110,7 @@
           '<input type="checkbox" data-wk="' + wk + '"' + checked + '>' +
           '<span style="width:72px;">' + label + '</span>' +
           '<span style="flex:1;color:#666;">실근로 ' + (w._ac||0).toFixed(1) + 'h' + note + '</span>' +
-          '<span style="font-weight:600;color:#2980b9;">' + Math.round(w._on ? w._rest : w._baseRest).toLocaleString() + '원</span>' +
+          '<span style="font-weight:600;color:#2980b9;">' + Math.round(w._on ? w._rest : 0).toLocaleString() + '원</span>' +
           '</label>';
       });
       wb += '</div>';
