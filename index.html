@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V147</title>
+  <title>근무내역 V148</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V147</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V148</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V147</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V148</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1307,7 +1307,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V147</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V148</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1359,7 +1359,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V147";
+  var CURRENT_VER = "V148";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1436,12 +1436,52 @@
     }, 100);
   }
 
+
+  var SB_URL = "https://rfctnigrqzdqnpavwlyi.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmY3RuaWdycXpkcW5wYXZ3bHlpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0MTY4OTcsImV4cCI6MjEwNzk5Mjg5N30.u3sNstTm-zJt-UhoX4TuQgMunPZVDm5FC8lu-7FaM5s";
+  function sbHeaders() {
+    return { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=representation" };
+  }
+  async function sbLoadWorkers() {
+    var res = await fetch(SB_URL + "/rest/v1/checklist_items?store_name=eq.__worklog__&shift_key=eq.workers&select=description&limit=1", { headers: sbHeaders() });
+    if (!res.ok) return null;
+    var rows = await res.json();
+    if (!rows.length || !rows[0].description) return [];
+    try { return JSON.parse(rows[0].description); } catch(e) { return []; }
+  }
+  async function sbSaveWorkers(list) {
+    var body = { store_name: "__worklog__", shift_key: "workers", shift_name: "workers", item_order: 0, title: "admin_workers", description: JSON.stringify(list), photo_required: false };
+    var check = await fetch(SB_URL + "/rest/v1/checklist_items?store_name=eq.__worklog__&shift_key=eq.workers&select=id&limit=1", { headers: sbHeaders() });
+    var rows = check.ok ? await check.json() : [];
+    if (rows.length) {
+      await fetch(SB_URL + "/rest/v1/checklist_items?id=eq." + rows[0].id, { method: "PATCH", headers: sbHeaders(), body: JSON.stringify({ description: JSON.stringify(list) }) });
+    } else {
+      await fetch(SB_URL + "/rest/v1/checklist_items", { method: "POST", headers: sbHeaders(), body: JSON.stringify(body) });
+    }
+  }
   window.adminWorkers = [];
   function adminLoad() {
     try { adminWorkers = JSON.parse(store.get("cu_admin_workers") || "[]"); } catch(e) { adminWorkers = []; }
   }
   function adminSave() {
     store.set("cu_admin_workers", JSON.stringify(adminWorkers));
+    sbSaveWorkers(adminWorkers).catch(function(e){ console.error("sb save", e); });
+  }
+  async function adminSync() {
+    var local = [];
+    try { local = JSON.parse(store.get("cu_admin_workers") || "[]"); } catch(e) {}
+    var remote = await sbLoadWorkers();
+    if (local.length && (!remote || !remote.length)) {
+      await sbSaveWorkers(local);
+      remote = local;
+    }
+    if (remote && remote.length) {
+      adminWorkers = remote;
+      store.set("cu_admin_workers", JSON.stringify(adminWorkers));
+    } else {
+      adminWorkers = local;
+    }
+    adminRender();
   }
   function adminRender() {
     adminLoad();
@@ -1519,7 +1559,7 @@
 
   function showAdmin() {
     var ov = document.getElementById("admin-overlay");
-    if (ov) { ov.style.display = "block"; adminRender(); adminRenderCollect(); }
+    if (ov) { ov.style.display = "block"; adminSync().then(function(){ adminRenderCollect(); }); }
   }
   function showMode() {
     var m = document.getElementById("mode-modal");
