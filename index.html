@@ -1847,10 +1847,10 @@
       "</div>";
     document.getElementById("admin-result").innerHTML = htmlr;
   }
-  document.getElementById("admin-upload").onclick = function() {
-    document.getElementById("admin-file").click();
-  };
-  document.getElementById("admin-file").onchange = async function(ev) {
+  var adminUp = document.getElementById("admin-upload");
+  var adminFile = document.getElementById("admin-file");
+  if (adminUp && adminFile) adminUp.onclick = function() { adminFile.click(); };
+  if (adminFile) adminFile.onchange = async function(ev) {
     var file = ev.target.files && ev.target.files[0];
     if (!file) return;
     var status = document.getElementById("admin-ocr-status");
