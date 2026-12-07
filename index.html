@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V162</title>
+  <title>근무내역 V163</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V162</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V163</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V162</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V163</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1295,7 +1295,6 @@
       <button id="admin-col-go" type="button" style="padding:8px 12px;background:#555;color:#fff;border:none;border-radius:6px;cursor:pointer;">조회</button>
     </div>
     <div id="admin-collect"></div>
-    <input id="admin-mail-to" placeholder="세무사 이메일" style="width:100%;margin-top:8px;padding:10px;border:1px solid #ddd;border-radius:8px;">
     <button id="admin-email" type="button" style="width:100%;margin-top:8px;padding:12px;background:#1b6b45;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">이메일로 전송</button>
   </div>
 </div>
@@ -1310,7 +1309,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V162</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V163</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1362,7 +1361,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V162";
+  var CURRENT_VER = "V163";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1636,36 +1635,31 @@
   var colGo = document.getElementById("admin-col-go");
   if (colGo) colGo.onclick = adminRenderCollect;
   var emailBtn = document.getElementById("admin-email");
-  var mailTo = document.getElementById("admin-mail-to");
-  if (mailTo) {
-    try { mailTo.value = localStorage.getItem("cu_mail_to") || ""; } catch(e) {}
-    mailTo.onchange = function() { try { localStorage.setItem("cu_mail_to", mailTo.value.trim()); } catch(e) {} };
-  }
   if (emailBtn) emailBtn.onclick = async function() {
     var box = document.getElementById("admin-collect");
-    var to = (mailTo && mailTo.value || "").trim();
     if (!box || !box.innerText.trim()) { alert("먼저 조회하세요"); return; }
-    if (!to || to.indexOf("@") < 0) { alert("세무사 이메일을 입력하세요"); return; }
+    if (typeof html2canvas !== "function") { alert("이미지 도구를 불러오지 못했습니다"); return; }
     var y = (document.getElementById("admin-col-y") || {}).value || "";
     var m = (document.getElementById("admin-col-m") || {}).value || "";
     emailBtn.disabled = true;
-    emailBtn.textContent = "전송 중...";
+    emailBtn.textContent = "이미지 만드는 중...";
     try {
-      var res = await fetch("https://parse-calendar.primeshchang.workers.dev", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "send-email",
-          to: to,
-          subject: y + "년 " + m + "월 급여명세",
-          html: "<div style='font-family:sans-serif'>" + box.innerHTML + "</div>"
-        })
-      });
-      var data = await res.json().catch(function(){ return {}; });
-      if (!res.ok || data.error) throw new Error(data.error || data.detail || ("status " + res.status));
-      alert("전송했습니다");
+      var canvas = await html2canvas(box, { backgroundColor: "#ffffff", scale: 2 });
+      var blob = await new Promise(function(resolve) { canvas.toBlob(resolve, "image/png"); });
+      var file = new File([blob], "급여명세_" + y + "_" + m + ".png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: y + "년 " + m + "월 급여명세" });
+      } else {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = file.name;
+        a.click();
+        URL.revokeObjectURL(url);
+        alert("이미지를 저장했습니다. 메일에서 첨부해 보내세요.");
+      }
     } catch (e) {
-      alert("메일 전송 실패\n" + (e.message || e) + "\n\n도메인·세무사 주소 인증이 필요할 수 있습니다.");
+      if (e && e.name !== "AbortError") alert("실패: " + (e.message || e));
     }
     emailBtn.disabled = false;
     emailBtn.textContent = "이메일로 전송";
