@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V140</title>
+  <title>근무내역 V141</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V140</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V141</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,7 +1264,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V140</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V141</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
@@ -1307,7 +1307,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V140</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V141</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1359,7 +1359,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V140";
+  var CURRENT_VER = "V141";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -2055,29 +2055,28 @@
       if (rec.extra === "sub" || rec.sub) weeks[wk].sub += 1;
       if (rec.type === "edu" || rec.type === "prob") weeks[wk].low = true;
     });
-    var specialWeeks = [];
-    Object.keys(weeks).forEach(function(wk) {
-      var w = weeks[wk];
-      if (w.off > 0 || w.sub > 0) specialWeeks.push(wk);
-    });
     Object.keys(weeks).forEach(function(wk) {
       var w = weeks[wk];
       var wh = w.h;
       var br = getBreak(wh);
       var ac = wh - br;
       var pay = ac * W;
-      var restPay = Math.min(ac / 40, 1) * W * 8;
+      var baseRest = Math.min(ac / 40, 1) * W * 8;
+      if (w.low) baseRest *= 0.9;
       var isSpecial = w.off > 0 || w.sub > 0;
-      if (isSpecial) {
-        restPay = eWeekRest[wk] ? restPay : 0;
-      }
-      if (w.low && restPay) restPay *= 0.9;
+      var on;
+      if (eWeekRest[wk] === true) on = true;
+      else if (eWeekRest[wk] === false) on = false;
+      else on = !isSpecial;
+      var restPay = on ? baseRest : 0;
       tH += wh; aH += ac; pre += (w.low ? pay * 0.9 : pay) + restPay;
       totalRest += restPay;
+      w._ac = ac;
+      w._baseRest = baseRest;
       w._rest = restPay;
+      w._on = on;
       w._special = isSpecial;
     });
-    window._empSpecialWeeks = specialWeeks;
     window._empWeeks = weeks;
     pre = Math.round(pre);
     totalRest = Math.round(totalRest);
@@ -2099,13 +2098,21 @@
       weekBox.style.cssText = "margin:8px 0;font-size:13px;";
       document.getElementById("emp-res").parentNode.insertBefore(weekBox, document.getElementById("emp-res"));
     }
-    if (window._empSpecialWeeks && window._empSpecialWeeks.length) {
-      var wb = '<div style="background:#fff8e6;border:1px solid #f0d78c;border-radius:8px;padding:10px;margin-bottom:8px;"><strong>주휴 수동 확인</strong> (휴무·대체 있는 주)<br>';
-      window._empSpecialWeeks.forEach(function(wk) {
+    var weekKeys = Object.keys(window._empWeeks || {}).sort();
+    if (weekKeys.length) {
+      var wb = '<div style="background:#fff;border:1px solid #eee;border-radius:8px;padding:10px;margin-bottom:8px;"><strong>주별 주휴</strong><br>';
+      weekKeys.forEach(function(wk) {
+        var w = window._empWeeks[wk];
         var d = new Date(wk);
         var label = (d.getMonth()+1) + "/" + d.getDate() + " 주";
-        var checked = eWeekRest[wk] ? " checked" : "";
-        wb += '<label style="display:block;margin:4px 0;"><input type="checkbox" data-wk="' + wk + '"' + checked + '> ' + label + ' 주휴 지급</label>';
+        var note = w.off ? " · 휴무" : (w.sub ? " · 대체" : "");
+        var checked = w._on ? " checked" : "";
+        wb += '<label style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;">' +
+          '<input type="checkbox" data-wk="' + wk + '"' + checked + '>' +
+          '<span style="width:72px;">' + label + '</span>' +
+          '<span style="flex:1;color:#666;">실근로 ' + (w._ac||0).toFixed(1) + 'h' + note + '</span>' +
+          '<span style="font-weight:600;color:#2980b9;">' + Math.round(w._on ? w._rest : w._baseRest).toLocaleString() + '원</span>' +
+          '</label>';
       });
       wb += '</div>';
       weekBox.innerHTML = wb;
