@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V148</title>
+  <title>근무내역 V149</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V148</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V149</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1264,13 +1264,14 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V148</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V149</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:480px;margin:0 auto;padding:16px;">
     <h3 style="margin:0 0 12px;">알바 휴게 설정</h3>
     <div id="admin-list"></div>
     <div style="display:flex;gap:8px;margin-top:12px;">
+      <input id="admin-new-store" placeholder="점포명" style="width:100px;padding:10px;border:1px solid #ddd;border-radius:8px;">
       <input id="admin-new-name" placeholder="알바 이름" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px;">
       <button id="admin-add" type="button" style="padding:10px 16px;background:#1b6b45;color:#fff;border:none;border-radius:8px;cursor:pointer;">추가</button>
     </div>
@@ -1307,7 +1308,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V148</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V149</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1359,7 +1360,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V148";
+  var CURRENT_VER = "V149";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1491,17 +1492,23 @@
       box.innerHTML = '<p style="color:#888;font-size:14px;">등록된 알바가 없습니다.</p>';
       return;
     }
-    var h = "";
+    var changed = false;
+    adminWorkers.forEach(function(w, i) {
+      if (!w.no) { w.no = String(i + 1).padStart(3, "0"); changed = true; }
+    });
+    if (changed) adminSave();
+    var h = '<div style="display:grid;grid-template-columns:52px 1fr 1fr auto auto;gap:6px;font-size:12px;color:#888;padding:0 4px 6px;"><span>사번</span><span>점포명</span><span>이름</span><span>휴게</span><span></span></div>';
     adminWorkers.forEach(function(w, i) {
       var mode = w.breakMode === "always" ? "always" : "edu";
-      h += '<div style="display:flex;align-items:center;gap:8px;background:#fff;border-radius:8px;padding:10px;margin-bottom:8px;">' +
-        '<span style="width:48px;color:#888;font-size:12px;">' + (w.no || "-") + '</span>' +
-        '<span style="flex:1;font-weight:600;">' + (w.name || "이름없음") + '</span>' +
+      h += '<div style="display:grid;grid-template-columns:52px 1fr 1fr auto auto;gap:6px;align-items:center;background:#fff;border-radius:8px;padding:10px;margin-bottom:8px;">' +
+        '<span style="font-weight:700;color:#1b6b45;">' + (w.no || "-") + '</span>' +
+        '<span>' + (w.store || "-") + '</span>' +
+        '<span style="font-weight:600;">' + (w.name || "이름없음") + '</span>' +
         '<select data-i="' + i + '" class="admin-mode" style="padding:6px;border:1px solid #ddd;border-radius:6px;">' +
           '<option value="edu"' + (mode==="edu"?" selected":"") + '>교육만</option>' +
           '<option value="always"' + (mode==="always"?" selected":"") + '>항상 적용</option>' +
         '</select>' +
-        '<button data-i="' + i + '" class="admin-del" type="button" style="padding:6px 10px;background:#fff;border:1px solid #e74c3c;color:#e74c3c;border-radius:6px;cursor:pointer;">삭제</button>' +
+        '<button data-i="' + i + '" class="admin-del" type="button" style="padding:8px 12px;background:#e74c3c;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">삭제</button>' +
       '</div>';
     });
     box.innerHTML = h;
@@ -1581,14 +1588,16 @@
   };
   document.getElementById("admin-add").onclick = function() {
     var name = (document.getElementById("admin-new-name").value || "").trim();
+    var storeName = (document.getElementById("admin-new-store").value || "").trim();
     if (!name) return;
     adminLoad();
     var maxNo = 0;
     adminWorkers.forEach(function(w){ var n = parseInt(w.no, 10); if (n > maxNo) maxNo = n; });
     var no = String(maxNo + 1).padStart(3, "0");
-    adminWorkers.push({ no: no, name: name, breakMode: "edu" });
+    adminWorkers.push({ no: no, name: name, store: storeName, breakMode: "edu" });
     adminSave();
     document.getElementById("admin-new-name").value = "";
+    if (document.getElementById("admin-new-store")) document.getElementById("admin-new-store").value = "";
     adminRender();
     adminFillSel();
   };
