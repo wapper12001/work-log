@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V173</title>
+  <title>근무내역 V174</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,10 +345,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V173</div>
+<div id="app-ver">V174</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V173</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V174</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1267,7 +1267,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V173</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V174</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:960px;margin:0 auto;padding:16px;">
@@ -1306,7 +1306,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V173</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V174</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1358,7 +1358,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V173";
+  var CURRENT_VER = "V174";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1518,10 +1518,11 @@
         months = months || 0;
         var staff = !!w.staff;
         var san = "V", go = months >= 4 ? "V" : "", gun = staff ? "V" : "", yeon = staff ? "V" : "";
-        h += '<tr>' +
+        var rowBg = staff ? "background:#f3e8ff;" : "";
+        h += '<tr style="' + rowBg + '">' +
           '<td style="padding:8px;border-top:1px solid #eee;">' + (w.store || "-") + '</td>' +
           '<td style="padding:8px;border-top:1px solid #eee;font-weight:700;color:#1b6b45;">' + (w.no || "-") + '</td>' +
-          '<td style="padding:8px;border-top:1px solid #eee;font-weight:600;' + (staff ? 'background:#f3e8ff;color:#6c3483;' : '') + '">' + (w.name || "") + (staff ? ' <span style="font-size:11px;border:1px solid #6c3483;border-radius:4px;padding:1px 4px;">정직원</span>' : '') + '</td>' +
+          '<td style="padding:8px;border-top:1px solid #eee;font-weight:600;' + (staff ? 'color:#6c3483;' : '') + '">' + (w.name || "") + (staff ? ' <span style="font-size:11px;border:1px solid #6c3483;border-radius:4px;padding:1px 4px;">정직원</span>' : '') + '</td>' +
           '<td style="padding:8px;border-top:1px solid #eee;"><input data-i="' + w._i + '" class="admin-months" type="number" min="0" value="' + months + '" style="width:52px;padding:4px;border:1px solid #ddd;border-radius:6px;"></td>' +
           '<td style="padding:8px;border-top:1px solid #eee;"><select data-i="' + w._i + '" class="admin-mode" style="padding:6px;border:1px solid #ddd;border-radius:6px;">' +
             '<option value="edu"' + (mode==="edu"?" selected":"") + '>N</option>' +
@@ -1656,7 +1657,8 @@
         months = months || 0;
         var staff = !!w.staff;
         var san = "V", go = months >= 4 ? "V" : "", gun = staff ? "V" : "", yeon = staff ? "V" : "";
-        h += "<tr><td rowspan='2' style='border:2px solid #111;padding:6px;font-weight:600;white-space:nowrap;" + (staff ? "background:#f3e8ff;color:#6c3483;" : "") + "'>" + (w.name || "") + (staff ? " 정직원" : "") + "</td>";
+        var rowBg = staff ? "background:#f3e8ff;" : "";
+        h += "<tr style='" + rowBg + "'><td rowspan='2' style='border:2px solid #111;padding:6px;font-weight:600;white-space:nowrap;" + (staff ? "color:#6c3483;" : "") + "'>" + (w.name || "") + (staff ? " 정직원" : "") + "</td>";
         h += "<td rowspan='2' style='border:2px solid #111;text-align:center;font-weight:700;color:#1b6b45;'>" + san + "</td>";
         h += "<td rowspan='2' style='border:2px solid #111;text-align:center;font-weight:700;color:#1b6b45;'>" + go + "</td>";
         h += "<td rowspan='2' style='border:2px solid #111;text-align:center;font-weight:700;color:#1b6b45;'>" + gun + "</td>";
@@ -1667,7 +1669,7 @@
         }
         h += "<td style='" + b + gray + "'></td>";
         h += "<td rowspan='2' style='border:2px solid #111;padding:6px;text-align:right;white-space:nowrap;'>" + pre.toLocaleString() + "원</td></tr>";
-        h += "<tr>";
+        h += "<tr style='" + rowBg + "'>";
         for (var day2 = 16; day2 <= 31; day2++) {
           var rec2 = days[day2] || days[String(day2)];
           var mark = (day2 <= dim && rec2 && rec2.hours) ? "V" : "";
