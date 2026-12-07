@@ -1633,9 +1633,16 @@
     var h = "";
     Object.keys(groups).sort().forEach(function(storeName) {
       h += "<div data-store='" + storeName.replace(/'/g, "") + "' style='overflow:auto;background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;margin-bottom:16px;'>";
-      h += "<div style='font-weight:700;margin-bottom:4px;'>아르바이트 근무현황, 급료지급내역서 (" + y + "년 " + m + "월)</div>";
+      var reportM = m + 1, reportY = y;
+      if (reportM > 12) { reportM = 1; reportY++; }
+      h += "<div style='font-weight:700;margin-bottom:6px;'>아르바이트 근무현황, 급료지급내역서 (" + reportY + "년 " + reportM + "월 신고: " + m + "월 근무 내역)</div>";
+      h += "<div style='border:2px solid #111;display:flex;gap:18px;padding:8px 10px;margin-bottom:8px;font-size:13px;background:#fff;'>";
+      h += "<span>점코드:</span>";
+      h += "<span>점포명: <strong>" + storeName + "</strong></span>";
+      h += "<span>사업자번호:</span>";
+      h += "<span>대표자:</span>";
+      h += "</div>";
       h += "<div style='margin-bottom:8px;font-size:13px;color:#8c3d32;font-weight:700;'>별첨 : 두루누리 지원금 신청! ( 기타 실버, 장애인 고용 지원금등이 있으면 안내해주세요!)</div>";
-      h += "<div style='margin-bottom:8px;font-size:13px;'><strong>점포명: " + storeName + "</strong></div>";
       var b = "border:2px solid #111;padding:0;width:28px;height:28px;text-align:center;font-weight:600;";
       var gray = "background:#d9d9d9;";
       h += "<table style='border-collapse:collapse;font-size:13px;border:2px solid #111;background:#fff;'>";
