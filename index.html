@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V171</title>
+  <title>근무내역 V172</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -345,10 +345,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V171</div>
+<div id="app-ver">V172</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V171</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V172</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1267,7 +1267,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V171</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V172</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:960px;margin:0 auto;padding:16px;">
@@ -1306,7 +1306,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V171</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V172</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1358,7 +1358,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V171";
+  var CURRENT_VER = "V172";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1553,15 +1553,30 @@
     });
     box.querySelectorAll(".admin-edit").forEach(function(btn) {
       btn.onclick = function() {
-        var i = btn.dataset.i;
+        var i = Number(btn.dataset.i);
         var w = adminWorkers[i];
-        var storeName = prompt("점포명", w.store || "");
-        if (storeName === null) return;
-        w.store = storeName.trim();
-        var staffAns = prompt("정직원이면 Y, 아니면 N", w.staff ? "Y" : "N");
-        if (staffAns !== null) w.staff = staffAns.trim().toUpperCase() === "Y";
-        adminSave();
-        adminRender();
+        var tr = btn.closest("tr");
+        if (btn.dataset.mode === "save") {
+          w.store = tr.querySelector(".e-store").value.trim();
+          w.no = tr.querySelector(".e-no").value.trim();
+          w.name = tr.querySelector(".e-name").value.trim();
+          w.months = Number(tr.querySelector(".e-months").value) || 0;
+          w.breakMode = tr.querySelector(".e-mode").value;
+          w.staff = tr.querySelector(".e-staff").checked;
+          adminSave();
+          adminRender();
+          return;
+        }
+        var cells = tr.children;
+        cells[0].innerHTML = '<input class="e-store" value="' + (w.store || "") + '" style="width:80px;padding:4px;border:1px solid #ddd;border-radius:6px;">';
+        cells[1].innerHTML = '<input class="e-no" value="' + (w.no || "") + '" style="width:52px;padding:4px;border:1px solid #ddd;border-radius:6px;">';
+        cells[2].innerHTML = '<input class="e-name" value="' + (w.name || "") + '" style="width:80px;padding:4px;border:1px solid #ddd;border-radius:6px;">';
+        cells[3].innerHTML = '<input class="e-months" type="number" min="0" value="' + (Number(w.months)||0) + '" style="width:52px;padding:4px;border:1px solid #ddd;border-radius:6px;">';
+        cells[4].innerHTML = '<select class="e-mode" style="padding:4px;border:1px solid #ddd;border-radius:6px;"><option value="edu"' + (w.breakMode!=="always"?" selected":"") + '>N</option><option value="always"' + (w.breakMode==="always"?" selected":"") + '>Y</option></select>';
+        cells[5].innerHTML = '<label style="font-size:12px;"><input class="e-staff" type="checkbox"' + (w.staff?" checked":"") + '>정직원</label>';
+        btn.textContent = "확인";
+        btn.dataset.mode = "save";
+        btn.style.background = "#1b6b45";
       };
     });
     box.querySelectorAll(".admin-del").forEach(function(btn) {
