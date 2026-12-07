@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V167</title>
+  <title>근무내역 V168</title>
   <script>
     (function () {
       var ua = navigator.userAgent || "";
@@ -347,7 +347,7 @@
 <body>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V167</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V168</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -591,6 +591,7 @@
       var mk = state.year + "-" + state.month;
       ws[name].months[mk] = state.store[key()] || {};
       workersSave(ws);
+      if (window.sbSaveKey) sbSaveKey("workers_data", ws).catch(function(){});
     }
     fillWorkerSel();
     var wsel = document.getElementById("worker-sel");
@@ -1264,7 +1265,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V167</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V168</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:960px;margin:0 auto;padding:16px;">
@@ -1301,7 +1302,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V167</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V168</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1353,7 +1354,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V167";
+  var CURRENT_VER = "V168";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1436,23 +1437,25 @@
   function sbHeaders() {
     return { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=representation" };
   }
-  async function sbLoadWorkers() {
-    var res = await fetch(SB_URL + "/rest/v1/checklist_items?store_name=eq.__worklog__&shift_key=eq.workers&select=description&limit=1", { headers: sbHeaders() });
+  async function sbLoadKey(key) {
+    var res = await fetch(SB_URL + "/rest/v1/checklist_items?store_name=eq.__worklog__&shift_key=eq." + key + "&select=description&limit=1", { headers: sbHeaders() });
     if (!res.ok) return null;
     var rows = await res.json();
-    if (!rows.length || !rows[0].description) return [];
-    try { return JSON.parse(rows[0].description); } catch(e) { return []; }
+    if (!rows.length || !rows[0].description) return null;
+    try { return JSON.parse(rows[0].description); } catch(e) { return null; }
   }
-  async function sbSaveWorkers(list) {
-    var body = { store_name: "__worklog__", shift_key: "workers", shift_name: "workers", item_order: 0, title: "admin_workers", description: JSON.stringify(list), photo_required: false };
-    var check = await fetch(SB_URL + "/rest/v1/checklist_items?store_name=eq.__worklog__&shift_key=eq.workers&select=id&limit=1", { headers: sbHeaders() });
+  window.sbSaveKey = async function sbSaveKey(key, value) {
+    var text = JSON.stringify(value);
+    var check = await fetch(SB_URL + "/rest/v1/checklist_items?store_name=eq.__worklog__&shift_key=eq." + key + "&select=id&limit=1", { headers: sbHeaders() });
     var rows = check.ok ? await check.json() : [];
     if (rows.length) {
-      await fetch(SB_URL + "/rest/v1/checklist_items?id=eq." + rows[0].id, { method: "PATCH", headers: sbHeaders(), body: JSON.stringify({ description: JSON.stringify(list) }) });
+      await fetch(SB_URL + "/rest/v1/checklist_items?id=eq." + rows[0].id, { method: "PATCH", headers: sbHeaders(), body: JSON.stringify({ description: text }) });
     } else {
-      await fetch(SB_URL + "/rest/v1/checklist_items", { method: "POST", headers: sbHeaders(), body: JSON.stringify(body) });
+      await fetch(SB_URL + "/rest/v1/checklist_items", { method: "POST", headers: sbHeaders(), body: JSON.stringify({ store_name: "__worklog__", shift_key: key, shift_name: key, item_order: 0, title: key, description: text, photo_required: false }) });
     }
   }
+  async function sbLoadWorkers() { return (await sbLoadKey("workers")) || []; }
+  async function sbSaveWorkers(list) { return sbSaveKey("workers", list); }
   window.adminWorkers = [];
   function adminLoad() {
     try { adminWorkers = JSON.parse(store.get("cu_admin_workers") || "[]"); } catch(e) { adminWorkers = []; }
@@ -1680,6 +1683,19 @@
   var colM = document.getElementById("admin-col-m");
   if (colM) colM.value = new Date().getMonth()+1;
 
+  async function bootDb() {
+    try {
+      var wd = await sbLoadKey("workers_data");
+      if (wd && Object.keys(wd).length) localStorage.setItem("cu_workers_data", JSON.stringify(wd));
+      var emp = await sbLoadKey("emp");
+      if (emp && emp.data) {
+        store.set("cu_emp", JSON.stringify(emp.data));
+        if (emp.name) store.set("cu_emp_n", emp.name);
+        if (emp.no) store.set("cu_emp_no", emp.no);
+      }
+    } catch(e) {}
+  }
+  bootDb();
   function showAdmin() {
     var ov = document.getElementById("admin-overlay");
     if (ov) { ov.style.display = "block"; adminSync().then(function(){ adminRenderCollect(); }); }
@@ -2084,6 +2100,7 @@
       if (n) store.set("cu_emp_n", n);
       var no = (document.getElementById("emp-no") || {}).value || "";
       store.set("cu_emp_no", no);
+      if (window.sbSaveKey) sbSaveKey("emp", { data: all, name: n, no: no }).catch(function(){});
       alert("저장됨");
     } catch(e) {}
   };
