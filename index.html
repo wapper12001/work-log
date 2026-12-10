@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V179</title>
+  <title>근무내역 V180</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -352,10 +352,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V179</div>
+<div id="app-ver">V180</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V179</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V180</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -564,6 +564,24 @@
       try { if (typeof saveWorkerMonth === "function") saveWorkerMonth(); } catch(e) {}
     }
 
+
+    function workerKey(store, no, name) {
+      return [store || "", no || "", name || ""].join("|");
+    }
+    function currentWorkerKey() {
+      var store = ((document.getElementById("worker-store") || {}).value || "").trim();
+      var no = ((document.getElementById("worker-no") || {}).value || "").trim();
+      var name = (state.worker || "").trim();
+      return workerKey(store, no, name);
+    }
+    window.workerKey = workerKey;
+    function findWorkerRec(ws, store, no, name) {
+      var k = workerKey(store, no, name);
+      if (ws[k]) return ws[k];
+      if (name && ws[name]) return ws[name];
+      return null;
+    }
+    window.findWorkerRec = findWorkerRec;
     function workersStore() {
       try { return JSON.parse(localStorage.getItem("cu_workers_data") || "{}"); } catch(e) { return {}; }
     }
@@ -576,17 +594,23 @@
       var ws = workersStore();
       var cur = sel.value;
       sel.innerHTML = '<option value="">직접 입력 / 선택</option>' + Object.keys(ws).map(function(n){
-        return '<option value="' + n + '">' + n + '</option>';
+        var w = ws[n] || {};
+        var label = w.name ? (w.store ? w.store + " · " : "") + w.name + (w.no ? " (" + w.no + ")" : "") : n;
+        return '<option value="' + n + '">' + label + '</option>';
       }).join("");
       if (cur) sel.value = cur;
     }
-    function loadWorkerMonth(name) {
-      if (!name) return;
+    function loadWorkerMonth(k) {
+      if (!k) return;
       var ws = workersStore();
-      var w = ws[name];
+      var w = ws[k];
       if (!w) return;
-      state.worker = name;
-      workerEl.value = name;
+      state.worker = w.name || k;
+      workerEl.value = state.worker;
+      var storeEl = document.getElementById("worker-store");
+      var noEl = document.getElementById("worker-no");
+      if (storeEl && w.store) storeEl.value = w.store;
+      if (noEl && w.no) noEl.value = w.no;
       var mk = state.year + "-" + state.month;
       state.store[key()] = (w.months && w.months[mk]) ? JSON.parse(JSON.stringify(w.months[mk])) : {};
       save();
@@ -595,11 +619,17 @@
     function saveWorkerMonth() {
       var name = (state.worker || "").trim();
       if (!name) return;
+      var store = ((document.getElementById("worker-store") || {}).value || "").trim();
+      var no = ((document.getElementById("worker-no") || {}).value || "").trim();
+      var k = workerKey(store, no, name);
       var ws = workersStore();
-      if (!ws[name]) ws[name] = { breakMode: "edu", months: {} };
-      ws[name].workMonths = state.months || 0;
+      if (!ws[k]) ws[k] = { breakMode: "edu", months: {} };
+      ws[k].name = name;
+      ws[k].store = store;
+      ws[k].no = no;
+      ws[k].workMonths = state.months || 0;
       var mk = state.year + "-" + state.month;
-      ws[name].months[mk] = state.store[key()] || {};
+      ws[k].months[mk] = state.store[key()] || {};
       workersSave(ws);
       if (window.sbSaveKey) sbSaveKey("workers_data", ws).catch(function(){});
     }
@@ -1228,8 +1258,12 @@
           var ws = {};
           try { ws = JSON.parse(localStorage.getItem("cu_workers_data") || "{}"); } catch(e) {}
           var nm = (state.worker || "").trim();
-          if (!ws[nm]) ws[nm] = { breakMode: "edu", months: {} };
-          ws[nm].months[rv.year + "-" + rv.month] = map;
+          var store = ((document.getElementById("worker-store") || {}).value || "").trim();
+          var no = ((document.getElementById("worker-no") || {}).value || "").trim();
+          var k = workerKey(store, no, nm);
+          if (!ws[k]) ws[k] = { breakMode: "edu", months: {} };
+          ws[k].name = nm; ws[k].store = store; ws[k].no = no;
+          ws[k].months[rv.year + "-" + rv.month] = map;
           localStorage.setItem("cu_workers_data", JSON.stringify(ws));
           sheet.classList.add("hidden");
           document.getElementById("main-ocr-status").textContent = "저장됨";
@@ -1295,7 +1329,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V179</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V180</span></strong>
     <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
   </div>
   <div style="max-width:960px;margin:0 auto;padding:16px;">
@@ -1334,7 +1368,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V179</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V180</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1386,7 +1420,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V179";
+  var CURRENT_VER = "V180";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1678,12 +1712,16 @@
       for (var d2 = 16; d2 <= 31; d2++) h += "<th style='" + b + "'>" + d2 + "</th>";
       h += "</tr>";
       groups[storeName].forEach(function(w) {
-        var days = (ws[w.name] && ws[w.name].months && ws[w.name].months[mk]) || {};
+        var wk = (w.store || "") + "|" + (w.no || "") + "|" + (w.name || "");
+        var recW = ws[wk] || ws[w.name] || {};
+        var days = (recW.months && recW.months[mk]) || {};
         var pre = adminPreTax(w, days);
         var wd2 = {};
         try { wd2 = JSON.parse(localStorage.getItem("cu_workers_data") || "{}"); } catch(e) {}
         var months = Number(w.months);
-        if (!months && wd2[w.name] && wd2[w.name].workMonths) months = Number(wd2[w.name].workMonths) || 0;
+        var wk2 = (w.store || "") + "|" + (w.no || "") + "|" + (w.name || "");
+        if (!months && wd2[wk2] && wd2[wk2].workMonths) months = Number(wd2[wk2].workMonths) || 0;
+        else if (!months && wd2[w.name] && wd2[w.name].workMonths) months = Number(wd2[w.name].workMonths) || 0;
         months = months || 0;
         var staff = !!w.staff;
         var san = "V", go = months >= 4 ? "V" : "", gun = staff ? "V" : "", yeon = staff ? "V" : "";
@@ -1897,8 +1935,10 @@
         store.set("cu_admin_days", JSON.stringify(all));
         var ws = {};
         try { ws = JSON.parse(store.get("cu_workers_data") || "{}"); } catch(e) {}
-        if (!ws[rv.worker.name]) ws[rv.worker.name] = { breakMode: rv.worker.breakMode, months: {} };
-        ws[rv.worker.name].breakMode = rv.worker.breakMode;
+        var ak = (rv.worker.store || "") + "|" + (rv.worker.no || "") + "|" + (rv.worker.name || "");
+        if (!ws[ak]) ws[ak] = { breakMode: rv.worker.breakMode, months: {} };
+        ws[ak].name = rv.worker.name; ws[ak].store = rv.worker.store; ws[ak].no = rv.worker.no;
+        ws[ak].breakMode = rv.worker.breakMode;
         var mk = rv.year + "-" + rv.month;
         var dayMap = {};
         Object.keys(rv.recs).forEach(function(d) {
@@ -1906,7 +1946,7 @@
           if (!r || !r.hours) return;
           dayMap[d] = { type: r.type || "full", hours: r.hours };
         });
-        ws[rv.worker.name].months[mk] = dayMap;
+        ws[ak].months[mk] = dayMap;
         store.set("cu_workers_data", JSON.stringify(ws));
         adminShowPay(rv.worker, rv.year, rv.month, rv.recs);
         adminRenderCollect();
