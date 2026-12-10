@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V184</title>
+  <title>근무내역 V185</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -352,10 +352,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V184</div>
+<div id="app-ver">V185</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V184</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V185</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -716,6 +716,7 @@
         const isToday = todayKey === state.year + "-" + state.month + "-" + day;
         let inner = '<b class="' + (wd === 0 ? "sun" : "") + '">' + day + "</b>";
         if (rec) {
+          if (rec.store) inner += '<span class="sub" style="color:#8c3d32;">' + rec.store.replace("CU","") + "</span>";
           if (rec.type) inner += '<span class="type">' + meta(rec.type).short + (rec.hours != null ? " " + rec.hours : "") + "</span>";
           else if (rec.hours != null) inner += '<span class="type">근무 ' + rec.hours + "</span>";
           if (rec.type === "edu" && rec.hours != null) inner += '<span class="sub">휴게 ' + Math.round(eduRest(rec.hours)) + "분</span>";
@@ -1216,9 +1217,9 @@
         var recs = {};
         days.forEach(function(d) {
           if (!d.day) return;
-          recs[d.day] = { hours: Number(d.hours) || 0, type: d.type || "full" };
+          recs[d.day] = { hours: Number(d.hours) || 0, type: d.type || "full", store: d.store || "" };
         });
-        status.textContent = "인식 " + days.length + "건 · 확인 후 확정";
+        status.textContent = "인식 " + days.length + "건 · 점포 구분 후 확정";
         mainShowReview(year, month, recs);
       } catch (e) {
         if (window._mainTimer) clearInterval(window._mainTimer);
@@ -1243,7 +1244,7 @@
           var rec = r[d] || r[String(d)];
           var has = rec && rec.hours > 0;
           h += '<div data-day="' + d + '" style="min-height:48px;background:' + (has?'#e7f3ec':'#fafafa') + ';border:1px solid ' + (has?'#1b6b45':'#eee') + ';border-radius:6px;padding:4px;cursor:pointer;">' +
-            '<div style="font-weight:600;">' + d + '</div>' + (has ? '<div style="color:#1b6b45;font-weight:700;">' + rec.hours + 'h</div>' : '') + '</div>';
+            '<div style="font-weight:600;">' + d + '</div>' + (has ? '<div style="color:#1b6b45;font-weight:700;">' + rec.hours + 'h</div><div style="font-size:10px;color:#8c3d32;">' + (rec.store || "") + '</div>' : '') + '</div>';
         }
         h += '</div><button id="main-rev-ok" type="button" style="width:100%;margin-top:12px;padding:12px;background:#1b6b45;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">확정</button></div>';
         sheet.innerHTML = h;
@@ -1265,25 +1266,49 @@
           var rv = window._mainReview;
           state.year = rv.year;
           state.month = rv.month;
-          var map = {};
+          var nm = (state.worker || "").trim();
+          var aw = [];
+          try { aw = JSON.parse(localStorage.getItem("cu_admin_workers") || "[]"); } catch(e) {}
+          function matchStore(raw) {
+            var s = (raw || "").replace(/\s/g, "");
+            if (!s) return ((document.getElementById("worker-store") || {}).value || "").trim();
+            var aliases = { "IC": "CU부천IC점", "부천IC": "CU부천IC점", "부천IC점": "CU부천IC점", "사랑방": "CU사랑방점", "그린": "CU그린타운점", "그린타운": "CU그린타운점" };
+            var guess = aliases[s] || raw;
+            var hit = aw.filter(function(w){ return w.name === nm && ((w.store || "").indexOf(s) >= 0 || (w.store || "") === guess || (w.store || "").indexOf(guess.replace("CU","")) >= 0); });
+            if (hit.length) return hit[0].store;
+            var hit2 = aw.filter(function(w){ return (w.store || "").indexOf(s) >= 0 || w.store === guess; });
+            return hit2.length ? hit2[0].store : guess;
+          }
+          var groups = {};
           Object.keys(rv.recs).forEach(function(d) {
             var rec = rv.recs[d];
-            if (rec && rec.hours) map[d] = { type: rec.type || "full", hours: rec.hours };
+            if (!rec || !rec.hours) return;
+            var store = matchStore(rec.store);
+            if (!groups[store]) groups[store] = {};
+            groups[store][d] = { type: rec.type || "full", hours: rec.hours, store: store };
           });
-          state.store[key()] = map;
-          save();
           var ws = {};
           try { ws = JSON.parse(localStorage.getItem("cu_workers_data") || "{}"); } catch(e) {}
-          var nm = (state.worker || "").trim();
-          var store = ((document.getElementById("worker-store") || {}).value || "").trim();
-          var no = ((document.getElementById("worker-no") || {}).value || "").trim();
-          var k = workerKey(store, no, nm);
-          if (!ws[k]) ws[k] = { breakMode: "edu", months: {} };
-          ws[k].name = nm; ws[k].store = store; ws[k].no = no;
-          ws[k].months[rv.year + "-" + rv.month] = map;
+          var names = [];
+          Object.keys(groups).forEach(function(store) {
+            var found = aw.filter(function(w){ return w.name === nm && w.store === store; })[0];
+            var no = found ? (found.no || "") : "";
+            var k = workerKey(store, no, nm);
+            if (!ws[k]) ws[k] = { breakMode: found ? found.breakMode : "edu", months: {} };
+            ws[k].name = nm; ws[k].store = store; ws[k].no = no;
+            ws[k].months[rv.year + "-" + rv.month] = groups[store];
+            names.push(store + " " + Object.keys(groups[store]).length + "일");
+          });
           localStorage.setItem("cu_workers_data", JSON.stringify(ws));
+          if (window.sbSaveKey) sbSaveKey("workers_data", ws).catch(function(){});
+          var firstStore = Object.keys(groups)[0] || "";
+          var storeEl = document.getElementById("worker-store");
+          if (storeEl && firstStore) storeEl.value = firstStore;
+          if (window.fillWorkerNo) window.fillWorkerNo();
+          state.store[key()] = groups[firstStore] || {};
+          save();
           sheet.classList.add("hidden");
-          document.getElementById("main-ocr-status").textContent = "저장됨";
+          document.getElementById("main-ocr-status").textContent = "저장됨 · " + names.join(", ");
           render();
         };
       }
@@ -1346,7 +1371,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V184</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V185</span></strong>
     <div style="display:flex;gap:6px;">
       <button id="admin-refresh" type="button" style="background:#fff;color:#1b6b45;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600;">새로고침</button>
       <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
@@ -1388,7 +1413,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V184</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V185</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1440,7 +1465,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V184";
+  var CURRENT_VER = "V185";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
