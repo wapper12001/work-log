@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V185</title>
+  <title>근무내역 V186</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -352,10 +352,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V185</div>
+<div id="app-ver">V186</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V185</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V186</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1371,7 +1371,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V185</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V186</span></strong>
     <div style="display:flex;gap:6px;">
       <button id="admin-refresh" type="button" style="background:#fff;color:#1b6b45;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600;">새로고침</button>
       <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
@@ -1413,7 +1413,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V185</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V186</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1465,7 +1465,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V185";
+  var CURRENT_VER = "V186";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1813,13 +1813,16 @@
         else if (!months && wd2[w.name] && wd2[w.name].workMonths) months = Number(wd2[w.name].workMonths) || 0;
         months = months || 0;
         var staff = !!w.staff;
-        var san = "V", go = months >= 4 ? "V" : "", gun = staff ? "V" : "", yeon = staff ? "V" : "";
+        var ins = w.ins || {};
+        var san = ins.san != null ? (ins.san ? "V" : "") : "V";
+        var go = ins.go != null ? (ins.go ? "V" : "") : (months >= 4 ? "V" : "");
+        var gun = ins.gun != null ? (ins.gun ? "V" : "") : (staff ? "V" : "");
+        var yeon = ins.yeon != null ? (ins.yeon ? "V" : "") : (staff ? "V" : "");
         var rowBg = staff ? "background:#f3e8ff;" : "";
+        var ik = (w.store || "") + "|" + (w.no || "") + "|" + (w.name || "");
+        function chk(k, v) { return "<td rowspan='2' data-ik='" + ik + "' data-k='" + k + "' class='ins-chk' style='border:2px solid #111;text-align:center;font-weight:700;color:#1b6b45;cursor:pointer;'>" + v + "</td>"; }
         h += "<tr style='" + rowBg + "'><td rowspan='2' style='border:2px solid #111;padding:6px;font-weight:600;white-space:nowrap;" + (staff ? "color:#6c3483;" : "") + "'>" + (w.name || "") + (staff ? " 정직원" : "") + "</td>";
-        h += "<td rowspan='2' style='border:2px solid #111;text-align:center;font-weight:700;color:#1b6b45;'>" + san + "</td>";
-        h += "<td rowspan='2' style='border:2px solid #111;text-align:center;font-weight:700;color:#1b6b45;'>" + go + "</td>";
-        h += "<td rowspan='2' style='border:2px solid #111;text-align:center;font-weight:700;color:#1b6b45;'>" + gun + "</td>";
-        h += "<td rowspan='2' style='border:2px solid #111;text-align:center;font-weight:700;color:#1b6b45;'>" + yeon + "</td>";
+        h += chk("san", san) + chk("go", go) + chk("gun", gun) + chk("yeon", yeon);
         for (var day = 1; day <= 15; day++) {
           var rec = days[day] || days[String(day)];
           h += "<td style='" + b + "color:#1b6b45;'>" + (rec && rec.hours ? "V" : "") + "</td>";
@@ -1838,6 +1841,18 @@
       h += "</table></div>";
     });
     box.innerHTML = h;
+    box.querySelectorAll(".ins-chk").forEach(function(td) {
+      td.onclick = function() {
+        var parts = td.dataset.ik.split("|");
+        var w = adminWorkers.filter(function(x){ return (x.store||"")===parts[0] && (x.no||"")===parts[1] && (x.name||"")===parts[2]; })[0];
+        if (!w) return;
+        if (!w.ins) w.ins = {};
+        var cur = td.textContent.trim() === "V";
+        w.ins[td.dataset.k] = !cur;
+        adminSave();
+        adminRenderCollect();
+      };
+    });
     var storeSel = document.getElementById("admin-mail-store");
     if (storeSel) {
       var cur = storeSel.value;
