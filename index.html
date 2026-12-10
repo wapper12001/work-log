@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V188</title>
+  <title>근무내역 V189</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -352,10 +352,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V188</div>
+<div id="app-ver">V189</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V188</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V189</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1371,7 +1371,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V188</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V189</span></strong>
     <div style="display:flex;gap:6px;">
       <button id="admin-refresh" type="button" style="background:#fff;color:#1b6b45;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600;">새로고침</button>
       <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
@@ -1413,7 +1413,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V188</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V189</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1465,7 +1465,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V188";
+  var CURRENT_VER = "V189";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1851,11 +1851,14 @@
         var wk = store + "|" + no + "|" + name;
         var all = {};
         try { all = JSON.parse(localStorage.getItem("cu_workers_data") || "{}"); } catch(e) {}
-        if (!all[wk]) all[wk] = { name: name, store: store, no: no, months: {} };
         var mk = td.dataset.mk;
-        if (!all[wk].months[mk]) all[wk].months[mk] = {};
+        var base = all[wk] || all[name] || { name: name, store: store, no: no, months: {} };
+        if (!all[wk]) all[wk] = JSON.parse(JSON.stringify(base));
+        all[wk].name = name; all[wk].store = store; all[wk].no = no;
+        if (!all[wk].months) all[wk].months = {};
+        if (!all[wk].months[mk]) all[wk].months[mk] = (base.months && base.months[mk]) ? JSON.parse(JSON.stringify(base.months[mk])) : {};
         var day = td.dataset.day;
-        var cur = all[wk].months[mk][day] || {};
+        var cur = all[wk].months[mk][day] || all[wk].months[mk][String(day)] || {};
         var on = cur.checked != null ? !!cur.checked : !!(cur.hours);
         all[wk].months[mk][day] = { type: cur.type || "full", hours: cur.hours || 0, store: store, checked: !on };
         localStorage.setItem("cu_workers_data", JSON.stringify(all));
