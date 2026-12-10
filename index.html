@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V183</title>
+  <title>근무내역 V184</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -352,10 +352,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V183</div>
+<div id="app-ver">V184</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V183</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V184</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -755,8 +755,10 @@
       var aw = [];
       try { aw = JSON.parse(localStorage.getItem("cu_admin_workers") || "[]"); } catch(e) {}
       var found = aw.filter(function(w){
-        if (nm && w.name !== nm) return false;
-        if (store && (w.store || "") !== store) return false;
+        var wn = (w.name || "").trim();
+        var ws = (w.store || "").trim();
+        if (nm && wn !== nm) return false;
+        if (store && ws !== store) return false;
         return !!(nm || store);
       });
       var hint = document.getElementById("worker-dup-hint");
@@ -795,6 +797,7 @@
     };
     var storeInput = document.getElementById("worker-store");
     if (storeInput) storeInput.oninput = function() { fillWorkerNo(); save(); };
+    window.fillWorkerNo = fillWorkerNo;
     var noEl = document.getElementById("worker-no");
     if (noEl) noEl.onchange = function() {
       var opt = noEl.options[noEl.selectedIndex];
@@ -1343,7 +1346,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V183</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V184</span></strong>
     <div style="display:flex;gap:6px;">
       <button id="admin-refresh" type="button" style="background:#fff;color:#1b6b45;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600;">새로고침</button>
       <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
@@ -1385,7 +1388,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V183</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V184</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1437,7 +1440,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V183";
+  var CURRENT_VER = "V184";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1869,6 +1872,11 @@
 
   async function bootDb() {
     try {
+      var workers = await sbLoadWorkers();
+      if (workers && workers.length) {
+        workers.forEach(function(w){ if (w.store) w.store = w.store.trim(); if (w.name) w.name = w.name.trim(); });
+        localStorage.setItem("cu_admin_workers", JSON.stringify(workers));
+      }
       var wd = await sbLoadKey("workers_data");
       if (wd && Object.keys(wd).length) localStorage.setItem("cu_workers_data", JSON.stringify(wd));
       var emp = await sbLoadKey("emp");
@@ -1877,6 +1885,7 @@
         if (emp.name) store.set("cu_emp_n", emp.name);
         if (emp.no) store.set("cu_emp_no", emp.no);
       }
+      if (window.fillWorkerNo) window.fillWorkerNo();
     } catch(e) {}
   }
   bootDb();
