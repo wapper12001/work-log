@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V191</title>
+  <title>근무내역 V192</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -352,10 +352,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V191</div>
+<div id="app-ver">V192</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V191</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V192</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1247,7 +1247,7 @@
         try { JSON.parse(localStorage.getItem("cu_admin_workers")||"[]").forEach(function(w){ if (w.store && stores.indexOf(w.store)<0) stores.push(w.store); }); } catch(e) {}
         var sel = "";
         if (has) {
-          sel = '<select data-day="' + d + '" class="rev-store" style="width:100%;font-size:10px;margin-top:2px;">';
+          sel = '<select data-day="' + d + '" class="rev-store" style="width:100%;font-size:12px;margin-top:4px;padding:4px;">';
           stores.forEach(function(s){ sel += '<option' + ((rec.store||"")===s?" selected":"") + '>' + s + '</option>'; });
           if (rec.store && stores.indexOf(rec.store)<0) sel += '<option selected>' + rec.store + '</option>';
           sel += '</select>';
@@ -1268,14 +1268,15 @@
           };
         });
         sheet.querySelectorAll("[data-day]").forEach(function(cell) {
-          cell.onclick = function() {
+          cell.onclick = function(e) {
+            if (e.target && e.target.classList && e.target.classList.contains("rev-store")) return;
             var day = cell.dataset.day;
             var cur = (window._mainReview.recs[day] || {}).hours || "";
             var v = prompt(month + "월 " + day + "일 시간 (0=삭제)", cur);
             if (v === null) return;
             var n = parseFloat(v);
             if (!n) delete window._mainReview.recs[day];
-            else window._mainReview.recs[day] = { hours: n, type: (window._mainReview.recs[day]||{}).type || "full" };
+            else window._mainReview.recs[day] = { hours: n, type: (window._mainReview.recs[day]||{}).type || "full", store: (window._mainReview.recs[day]||{}).store || "" };
             draw();
           };
         });
@@ -1388,7 +1389,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V191</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V192</span></strong>
     <div style="display:flex;gap:6px;">
       <button id="admin-refresh" type="button" style="background:#fff;color:#1b6b45;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600;">새로고침</button>
       <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
@@ -1433,7 +1434,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V191</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V192</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1485,7 +1486,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V191";
+  var CURRENT_VER = "V192";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
