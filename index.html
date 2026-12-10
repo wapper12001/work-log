@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V187</title>
+  <title>근무내역 V188</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -352,10 +352,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V187</div>
+<div id="app-ver">V188</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V187</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V188</span></h1>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
           <option value="">한국어</option>
@@ -1371,7 +1371,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V187</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V188</span></strong>
     <div style="display:flex;gap:6px;">
       <button id="admin-refresh" type="button" style="background:#fff;color:#1b6b45;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600;">새로고침</button>
       <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
@@ -1413,7 +1413,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V187</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V188</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1465,7 +1465,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V187";
+  var CURRENT_VER = "V188";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -1825,14 +1825,16 @@
         h += chk("san", san) + chk("go", go) + chk("gun", gun) + chk("yeon", yeon);
         for (var day = 1; day <= 15; day++) {
           var rec = days[day] || days[String(day)];
-          h += "<td data-ik='" + ik + "' data-day='" + day + "' data-mk='" + mk + "' class='day-chk' style='" + b + "color:#1b6b45;cursor:pointer;'>" + (rec && rec.hours ? "V" : "") + "</td>";
+          var on = rec && (rec.checked != null ? rec.checked : !!rec.hours);
+          h += "<td data-ik='" + ik + "' data-day='" + day + "' data-mk='" + mk + "' class='day-chk' style='" + b + "color:#1b6b45;cursor:pointer;'>" + (on ? "V" : "") + "</td>";
         }
         h += "<td style='" + b + gray + "'></td>";
         h += "<td rowspan='2' style='border:2px solid #111;padding:6px;text-align:right;white-space:nowrap;'>" + pre.toLocaleString() + "원</td></tr>";
         h += "<tr style='" + rowBg + "'>";
         for (var day2 = 16; day2 <= 31; day2++) {
           var rec2 = days[day2] || days[String(day2)];
-          var mark = (day2 <= dim && rec2 && rec2.hours) ? "V" : "";
+          var on2 = day2 <= dim && rec2 && (rec2.checked != null ? rec2.checked : !!rec2.hours);
+          var mark = on2 ? "V" : "";
           var bg = day2 > dim ? gray : "";
           h += "<td data-ik='" + ik + "' data-day='" + day2 + "' data-mk='" + mk + "' class='day-chk' style='" + b + bg + "color:#1b6b45;cursor:pointer;'>" + mark + "</td>";
         }
@@ -1853,16 +1855,9 @@
         var mk = td.dataset.mk;
         if (!all[wk].months[mk]) all[wk].months[mk] = {};
         var day = td.dataset.day;
-        var cur = all[wk].months[mk][day];
-        if (cur && cur.hours) {
-          delete all[wk].months[mk][day];
-        } else {
-          var v = prompt(day + "일 근무시간", "8");
-          if (v === null) return;
-          var n = parseFloat(v);
-          if (!n) return;
-          all[wk].months[mk][day] = { type: "full", hours: n, store: store };
-        }
+        var cur = all[wk].months[mk][day] || {};
+        var on = cur.checked != null ? !!cur.checked : !!(cur.hours);
+        all[wk].months[mk][day] = { type: cur.type || "full", hours: cur.hours || 0, store: store, checked: !on };
         localStorage.setItem("cu_workers_data", JSON.stringify(all));
         if (window.sbSaveKey) sbSaveKey("workers_data", all).catch(function(){});
         adminRenderCollect();
