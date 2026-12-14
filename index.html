@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>근무내역 V200</title>
+  <title>근무내역 V201</title>
   <link rel="icon" href="icons/favicon-32.png?v=198" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=198">
   <link rel="manifest" href="manifest.webmanifest?v=198">
@@ -352,10 +352,10 @@
   </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><style>#app-ver{position:fixed;right:8px;bottom:8px;z-index:1000000;font-size:11px;color:#888;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;pointer-events:none;}</style></head>
 <body>
-<div id="app-ver">V200</div>
+<div id="app-ver">V201</div>
   <main>
     <header>
-      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V200</span></h1>
+      <div class="cu-wrap"><span class="cu-link" id="cu-text">CU</span></div><h1><span data-ko="근무내역">근무내역</span><span class="ver">V201</span></h1>
       <button id="install-app" type="button" title="앱 설치" style="border:0;background:transparent;padding:0;cursor:pointer;"><img src="icons/icon-192.png?v=199" alt="설치" style="width:42px;height:42px;border-radius:10px;"></button>
       <label class="field lang"><span data-ko="언어">언어</span>
         <select id="lang">
@@ -1437,7 +1437,7 @@
 
 <div id="admin-overlay" style="display:none;position:fixed;inset:0;background:#f4f1ea;z-index:999998;overflow:auto;">
   <div style="background:#1b6b45;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V200</span></strong>
+    <strong>알바 관리 <span style="font-size:0.75rem;opacity:0.8;">V201</span></strong>
     <div style="display:flex;gap:6px;">
       <button id="admin-refresh" type="button" style="background:#fff;color:#1b6b45;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600;">새로고침</button>
       <button id="admin-close" type="button" style="background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;">닫기</button>
@@ -1482,7 +1482,7 @@
 <div id="employee-overlay">
   <div class="emp-banner"><span>STAFF ONLY</span>직원 전용 페이지</div>
   <div class="emp-header">
-    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V200</span></h2>
+    <h2>정직원 근무 달력 · 급여 계산 <span style="font-size:0.75rem;color:#888;font-weight:500;margin-left:6px;">V201</span></h2>
     <button class="emp-close" id="emp-close" type="button">← 돌아가기</button>
   </div>
   <div id="emp-content"></div>
@@ -1534,7 +1534,7 @@
   }
 
   // Version check
-  var CURRENT_VER = "V200";
+  var CURRENT_VER = "V201";
   var savedVer = null;
   try { savedVer = localStorage.getItem("cu_emp_ver"); } catch(e) {}
   if (savedVer && savedVer !== CURRENT_VER) {
@@ -2305,8 +2305,9 @@
           '<button onclick="empChg(-1)" style="width:32px;height:32px;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;">◀</button>' +
           '<span id="emp-m" style="font-weight:600;min-width:100px;text-align:center;"></span>' +
           '<button onclick="empChg(1)" style="width:32px;height:32px;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;">▶</button>' +
-          '<input id="emp-n" placeholder="이름" style="padding:10px 12px;border:1px solid #ddd;border-radius:8px;width:140px;margin-left:auto;font-size:15px;">' +
-          '<input id="emp-no" placeholder="사번" style="padding:10px 12px;border:1px solid #ddd;border-radius:8px;width:100px;font-size:15px;">' +
+          '<input id="emp-n" placeholder="이름" style="padding:10px 12px;border:1px solid #ddd;border-radius:8px;width:120px;margin-left:auto;font-size:15px;">' +
+          '<input id="emp-no" placeholder="사번" style="padding:10px 12px;border:1px solid #ddd;border-radius:8px;width:80px;font-size:15px;">' +
+          '<button id="emp-find" type="button" style="padding:10px 12px;background:#2980b9;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">조회</button>' +
         '</div>' +
         '<div id="emp-cal" style="background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;"></div>' +
         '<div id="emp-sum" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;"></div>' +
@@ -2326,6 +2327,7 @@
       '</div>';
       initEmp();
       document.getElementById("emp-open-pay").onclick = empShowPay;
+      document.getElementById("emp-find").onclick = function() { empLoad(); empRender(); };
       document.getElementById("emp-open-send").onclick = empShowSend;
       document.getElementById("emp-clear").onclick = empDoClear;
       document.getElementById("emp-recalc").onclick = empDoRecalc;
@@ -2429,9 +2431,14 @@
     if (eM < 1) { eM = 12; eY--; }
     empLoad(); empRender();
   };
+  function empPersonKey() {
+    var n = ((document.getElementById("emp-n") || {}).value || "").trim();
+    var no = ((document.getElementById("emp-no") || {}).value || "").trim();
+    return (n || "이름없음") + "|" + no + "|" + eY + "-" + String(eM).padStart(2,"0");
+  }
   window.empLoad = function() {
     try {
-      var k = "emp_" + eY + "-" + String(eM).padStart(2,"0");
+      var k = empPersonKey();
       var all = JSON.parse(store.get("cu_emp") || "{}");
       eD = all[k] || {};
       eWeekRest = all[k + "_rest"] || {};
@@ -2439,23 +2446,26 @@
   };
   window.empSave = function() {
     try {
-      var k = "emp_" + eY + "-" + String(eM).padStart(2,"0");
+      var n = ((document.getElementById("emp-n") || {}).value || "").trim();
+      if (!n) { alert("이름을 입력하세요"); return; }
+      var k = empPersonKey();
       var all = JSON.parse(store.get("cu_emp") || "{}");
       all[k] = eD;
       all[k + "_rest"] = eWeekRest;
       store.set("cu_emp", JSON.stringify(all));
-      var n = document.getElementById("emp-n").value;
-      if (n) store.set("cu_emp_n", n);
-      var no = (document.getElementById("emp-no") || {}).value || "";
+      store.set("cu_emp_n", n);
+      var no = ((document.getElementById("emp-no") || {}).value || "").trim();
       store.set("cu_emp_no", no);
       if (window.sbSaveKey) sbSaveKey("emp", { data: all, name: n, no: no }).catch(function(){});
-      alert("저장됨");
+      alert(n + " 저장됨");
     } catch(e) {}
   };
   window.empRender = function() {
     document.getElementById("emp-m").textContent = eY + "년 " + eM + "월";
-    try { document.getElementById("emp-n").value = store.get("cu_emp_n") || ""; } catch(e) {}
-    try { document.getElementById("emp-no").value = store.get("cu_emp_no") || ""; } catch(e) {}
+    var nameEl = document.getElementById("emp-n");
+    var noEl = document.getElementById("emp-no");
+    if (nameEl && !nameEl.value) { try { nameEl.value = store.get("cu_emp_n") || ""; } catch(e) {} }
+    if (noEl && !noEl.value) { try { noEl.value = store.get("cu_emp_no") || ""; } catch(e) {} }
     var first = new Date(eY, eM - 1, 1).getDay();
     var days = new Date(eY, eM, 0).getDate();
     var h = '<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;color:#888;margin-bottom:6px;"><span style="color:#c00">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span style="color:#06c">토</span></div>';
